@@ -80,7 +80,8 @@ assert.ok(st.text.includes('Your payout'));
 assert.ok(!/%/.test(st.text + st.html));
 assert.ok(!/\bcommission\b/i.test(st.text + st.html));
 
-const bookCode = insertBooking({ hotelId: liveHotel.id, passId: liveHotel.pass, date: '2026-11-20', total: 40, party: 1, name: 'Alex Rivera' });
+const visibleDate = HotelClock.offset({ timezone: 'Australia/Sydney' }, 1);
+const bookCode = insertBooking({ hotelId: liveHotel.id, passId: liveHotel.pass, date: visibleDate, total: 40, party: 1, name: 'Alex Rivera' });
 const newBk = HotelMail.newBookingFor(db, bookCode, { origin: 'http://127.0.0.1:3030' });
 assert.ok(newBk.subject.includes('New booking'));
 assert.ok(newBk.text.includes('Alex Rivera'));
@@ -103,11 +104,11 @@ mailer.sendMail = async payload => {
 
 (async () => {
   const forceNow = new Date('2026-11-12T07:30:00Z');
-  const demoBook = insertBooking({ hotelId: demoHotel.id, passId: demoHotel.pass, date: '2026-11-21', total: 40, party: 1, name: 'Demo Person' });
+  const demoBook = insertBooking({ hotelId: demoHotel.id, passId: demoHotel.pass, date: visibleDate, total: 40, party: 1, name: 'Demo Person' });
   assert.strictEqual((await HotelMail.sendNewBooking(db, demoBook)).reason, 'disabled');
   process.env.HOTEL_MAIL_ENABLED = '1';
   assert.strictEqual((await HotelMail.sendNewBooking(db, demoBook)).skipped, true);
-  const liveBook = insertBooking({ hotelId: liveHotel.id, passId: liveHotel.pass, date: '2026-11-22', total: 40, party: 1, name: 'Live Booker' });
+  const liveBook = insertBooking({ hotelId: liveHotel.id, passId: liveHotel.pass, date: visibleDate, total: 40, party: 1, name: 'Live Booker' });
   mailer.sendMail = async payload => {
     sent.push(payload);
     return { ok: true, skipped: false };
