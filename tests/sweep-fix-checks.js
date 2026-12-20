@@ -7,6 +7,7 @@ const { spawn } = require('child_process');
 const { SearchQuery } = require('../search');
 const { dayClosure } = require('../offering');
 const { ymd, addDays } = require('../util');
+const { HotelClock } = require('../calendar');
 
 assert.strictEqual(SearchQuery.maxUnits(2), 3);
 assert.strictEqual(SearchQuery.maxUnits(4), 1);
@@ -25,8 +26,26 @@ const { seed } = require('../seed');
 seed(db);
 
 const skyline = db.prepare('SELECT * FROM hotels WHERE slug=?').get('skyline-rooftop');
-const fri = '2026-11-20';
-const reason = dayClosure(db, skyline, fri, new Date('2026-11-15T12:00:00+11:00'));
+function nextOpenCheckoutDate(db, hotel) {
+  const blocked = db.prepare('SELECT 1 FROM blocked_dates WHERE hotel_id=? AND date=?');
+  for (let n = 1; n <= 90; n++) {
+    const date = HotelClock.offset(hotel, n);
+    if (dayClosure(db, hotel, date)) continue;
+    if (blocked.get(hotel.id, date)) continue;
+    return date;
+  }
+  throw new Error('no open checkout date for ' + hotel.slug);
+}
+const openDate = nextOpenCheckoutDate(db, skyline);
+function nextFriday(hotel) {
+  for (let n = 0; n <= 14; n++) {
+    const date = HotelClock.offset(hotel, n);
+    if (new Date(date + 'T12:00:00').getDay() === 5) return date;
+  }
+  throw new Error('no Friday in the next two weeks');
+}
+const friday = nextFriday(skyline);
+const reason = dayClosure(db, skyline, friday, new Date(friday + 'T12:00:00+11:00'));
 assert.ok(reason && /Friday/i.test(reason), 'closure uses weekday name: ' + reason);
 
 function start(port) {
@@ -73,7 +92,7 @@ function get(port, urlPath) {
     assert.ok([302, 303].includes(noDate.status), 'missing date redirects to listing');
     assert.ok((noDate.headers.location || '').includes('#book'));
 
-    const coPage = await get(port, '/checkout?hotel=skyline-rooftop&date=2026-11-22&pass=chair&qty=1');
+    const coPage = await get(port, `/checkout?hotel=skyline-rooftop&date=${openDate}&pass=chair&qty=1`);
     assert.ok(coPage.body.includes('Age: 18+'));
     assert.ok(coPage.body.includes('actively supervise any children at all times.'));
     assert.ok(!coPage.body.includes('Children must be actively supervised'));
@@ -89,7 +108,7 @@ function get(port, urlPath) {
     assert.ok(home.body.includes('by email. I can unsubscribe'));
     assert.ok(!home.body.includes('email/SMS'));
 
-    const daybedQty = await get(port, '/checkout?hotel=skyline-rooftop&date=2026-11-22&pass=daybed&qty=5');
+    const daybedQty = await get(port, `/checkout?hotel=skyline-rooftop&date=${openDate}&pass=daybed&qty=5`);
     assert.ok([302, 303].includes(daybedQty.status), '5 daybeds redirect when over people cap');
     assert.ok((daybedQty.headers.location || '').includes('qty=3') || (daybedQty.headers.location || '').includes('notice=1'));
   } finally {

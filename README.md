@@ -107,7 +107,7 @@ To keep signups in a Google Sheet:
 4. In Render, open the hotel-day-club service, then Environment. Add `WAITLIST_WEBHOOK_URL` and paste the web app URL. Add `WAITLIST_WEBHOOK_TOKEN` and paste the same secret that is in the script. Save. Render redeploys. Both keys are in `render.yaml` with `sync: false`, so a later blueprint sync does not wipe them.
 5. Submit a test on the homepage, then check the sheet for a new row. You can delete that test from Admin and from the sheet.
 
-Until step 4 is done, download `/admin/waitlist.csv` before you redeploy if you need the rows. After a deploy the on-server copy is gone. The sheet is not.
+Waitlist rows are stored in the database on the persistent disk (`/var/data`, Starter plan since 26 Oct 2026), so a deploy does not remove them. Download `/admin/waitlist.csv` or a database backup if you want a copy off the server.
 
 ```javascript
 var SECRET = 'paste the same value as WAITLIST_WEBHOOK_TOKEN';

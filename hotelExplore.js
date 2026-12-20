@@ -18,7 +18,7 @@ const DEMO_SEED = {
     areas: [
       { name: 'The Pool', line: 'Heated outdoor pool with loungers and ocean views.', details: 'Heated outdoor pool with loungers and ocean views.', hours: '', photo: 'harbour-twilight-pool.jpg', kind: 'pool' },
       { name: 'The Terrace', line: 'Shaded deck with loungers and daybeds around the pool.', details: 'Shaded deck with loungers and daybeds around the pool.', hours: '', photo: 'hero-loungers.jpg', kind: 'other' },
-      { name: 'Pool bar', line: 'Have a drink by the pool. Cocktails, coffee and light bites.', details: 'Have a drink by the pool. Cocktails, coffee and light bites.', hours: '', photo: '', kind: 'bar' },
+      { name: 'Pool bar', line: 'Have a drink by the pool. Cocktails, coffee and light bites.', details: 'Have a drink by the pool. Cocktails, coffee and light bites.', hours: 'From 11am', photo: '', kind: 'bar' },
       { name: 'Restaurant', line: 'Lunch with a view. Modern Australian, seafood and share plates.', details: 'Lunch with a view. Modern Australian, seafood and share plates.', hours: '12pm–3pm', photo: 'restaurant-view.jpg', kind: 'restaurant' },
     ],
   },
@@ -372,4 +372,12 @@ function ensureExplore(db) {
   })();
 }
 
-module.exports = { HotelExplore, load, saveExplore, ensureExplore, checkInLine, DEMO_SEED, isBar, BAR_KINDS, cardHours, DEMO_EXPLORE_KEY, DEMO_EXPLORE_VERSION };
+// The Saltwater Terrace pool bar opens at 11, while the pool opens at 10.
+// Older demo rows left the bar hours blank, so the card fell back to the pool hours (10am to 4pm).
+function fixDemoPoolBarHours(db) {
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='hotel_explore_areas'").get();
+  if (!tables) return;
+  db.prepare("UPDATE hotel_explore_areas SET hours='From 11am' WHERE name='Pool bar' AND COALESCE(hours,'') IN ('', 'During pass hours, 10am–4pm') AND hotel_id IN (SELECT id FROM hotels WHERE slug='saltwater-terrace' AND COALESCE(is_demo,0)=1)").run();
+}
+
+module.exports = { HotelExplore, load, saveExplore, ensureExplore, checkInLine, DEMO_SEED, isBar, BAR_KINDS, cardHours, DEMO_EXPLORE_KEY, DEMO_EXPLORE_VERSION, fixDemoPoolBarHours };

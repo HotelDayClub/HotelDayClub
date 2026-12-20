@@ -1417,3 +1417,17 @@ html.book-lock,html.book-lock body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   .am,.am-more,.vform,.chips-c{scroll-behavior:auto;animation:none;transition:none}
 }
+
+/* Mobile polish audit, 16 Dec 2026 (hotel and admin screens) */
+.inc-edit select, .inc-edit input, .inc-note input { font-size: 16px; min-height: 44px; }
+.adm-filters input, .adm-filters select { font-size: 16px; }
+.dash .side nav a { min-height: 44px; }
+.hdr { padding-top: env(safe-area-inset-top); }
+.demo-banner { padding-top: calc(6px + env(safe-area-inset-top)); }
+.d2-sheet, .g-lb, dialog { overscroll-behavior: contain; }
+button, .btn, summary, nav a { touch-action: manipulation; }
+button, .btn, summary { -webkit-user-select: none; user-select: none; }
+@media (max-width: 359px) {
+  .hdr .hdr-in, .hdr .wrap { padding-left: 10px; padding-right: 10px; }
+  .hdr .logo img { height: 24px; width: auto; }
+}

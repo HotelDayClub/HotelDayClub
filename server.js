@@ -8,10 +8,10 @@ const db = require('./db');
 const { seed, ensureAddons, ensureSchedules, seedPerformance, seedGuestNames } = require('./seed');
 const {
   seatPhoto, SEAT_PHOTO, loadInclusions, ensureInclusions, saveInclusions, syncAddonEdit,
-  includedLines, includedNote, addonsHtml, inclusionsForm, beatsHtml, policyInner, guestFoodLine, PASS_FOOD_LINE, FOOD_DRINK,
+  includedLines, includedNote, addonsHtml, inclusionsForm, beatsHtml, policyInner, guestFoodLine, PASS_FOOD_LINE, FOOD_DRINK, RETIRED_ADDONS, displayAddonName, labelAddonList,
 } = require('./inclusions');
 const { ensureArrival, saveArrival, arrivalForm, directionsHref } = require('./arrival');
-const { HotelExplore, load: loadExplore, saveExplore, ensureExplore } = require('./hotelExplore');
+const { HotelExplore, load: loadExplore, saveExplore, ensureExplore, fixDemoPoolBarHours } = require('./hotelExplore');
 const { ensureAccess, saveAccess, accessForm, accessBlock, forPass, byPass, hotelAreas, linkedIds } = require('./access');
 const { HotelAmenities } = require('./hotelAmenities');
 const { listingHtml, reassureStrip, ListingPanel, dayStepLinks } = require('./listingView');
@@ -41,6 +41,8 @@ const { SearchQuery } = require('./search');
 const seo = require('./seo');
 const compress = require('./compress');
 const { parseSignup, saveSignup, notifyWebhook, rateLimited, waitlistCsv } = require('./waitlist');
+const Unsubscribe = require('./unsubscribe');
+Unsubscribe.ensureSuppression(db);
 const { spotsCount, spotsLabel } = require('./listingScarcity');
 const { TOPICS, parseMessage, contactLimited, saveMessage, topicLabel, sameSitePost } = require('./contact');
 const paths = require('./paths');
@@ -50,6 +52,8 @@ const { PhotoAssets } = require('./photoAssets');
 const { bookingsCsv, hotelsCsv, hotelBookingsCsv } = require('./dataExport');
 const { GuestPrivacy } = require('./guestPrivacy');
 const HotelMail = require('./hotelMail');
+const Retention = require('./retention');
+
 const { displayName } = require('./hotelName');
 const BookingGuests = require('./bookingGuests');
 const {
@@ -92,7 +96,6 @@ app.get('/site.webmanifest', (req, res) => {
 app.get('/sitemap.xml', (req, res) => {
   res.type('application/xml; charset=utf-8');
   res.set('Cache-Control', 'public, max-age=300');
-  const lastmod = ymd(new Date());
   const paths = [];
   if (seo.siteIndexable()) {
     paths.push('/', '/search', '/for-hotels', '/how-it-works', '/faq', '/contact', '/about');
@@ -105,7 +108,8 @@ app.get('/sitemap.xml', (req, res) => {
     const hotels = db.prepare("SELECT slug FROM hotels WHERE COALESCE(status,'active')='active' AND COALESCE(is_demo,0)=0 ORDER BY slug").all();
     for (const h of hotels) paths.push('/h/' + h.slug);
   }
-  res.send(seo.sitemapDocument(paths.map(p => ({ loc: seo.absolute(p), lastmod }))));
+  // A55: a real last-changed date per page, never today's date on every request.
+  res.send(seo.sitemapDocument(paths.map(p => ({ loc: seo.absolute(p), lastmod: seo.sitemapLastmod(p) }))));
 });
 app.get('/healthz', (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -151,7 +155,7 @@ const hotelRow = h => {
 };
 const getHotels = () => db.prepare("SELECT * FROM hotels WHERE COALESCE(status,'active')='active' ORDER BY id").all().map(hotelRow);
 function destinationHasListings(d) {
-  return getHotels().some(h => d.areas.includes(h.area));
+  return getHotels().some(h => d.areas.includes(h.area) && Number(h.is_demo) !== 1);
 }
 function chosenDate(raw, hotel) {
   const date = String(raw || '');
@@ -192,7 +196,7 @@ function availability(hid, date) {
   }
   return rows;
 }
-const getAddons = (hid, enabledOnly = false) => db.prepare(`SELECT * FROM addons WHERE hotel_id=? ${enabledOnly ? 'AND enabled=1' : ''} ORDER BY sort, id`).all(hid).filter(a => !FOOD_DRINK.has(a.code));
+const getAddons = (hid, enabledOnly = false) => db.prepare(`SELECT * FROM addons WHERE hotel_id=? ${enabledOnly ? 'AND enabled=1' : ''} ORDER BY sort, id`).all(hid).filter(a => !FOOD_DRINK.has(a.code) && !RETIRED_ADDONS.has(a.code));
 const addonSold = (aid, date) => db.prepare("SELECT COALESCE(SUM(ba.qty),0) n FROM booking_addons ba JOIN bookings b ON b.id=ba.booking_id WHERE ba.addon_id=? AND b.date=? AND b.status!='cancelled'").get(aid, date).n;
 function presentAddon(hotel, date, a) {
   if (!a || a.code !== 'late') return a;
@@ -225,7 +229,7 @@ function chosenAddons(hid, date, people, q) {
   const hotel = db.prepare('SELECT * FROM hotels WHERE id=?').get(hid);
   const rows = [];
   for (const code of addonCodes(q)) {
-    if (FOOD_DRINK.has(code)) return { err: 'That add-on is not available.' };
+    if (FOOD_DRINK.has(code) || RETIRED_ADDONS.has(code)) return { err: 'That add-on is not available.' };
     const a = db.prepare('SELECT * FROM addons WHERE hotel_id=? AND code=? AND enabled=1').get(hid, code);
     if (!a) return { err: 'That add-on is not available.' };
     const shown = presentAddon(hotel, date, a);
@@ -237,7 +241,7 @@ function chosenAddons(hid, date, people, q) {
   }
   return { addons: rows, addonTotal: rows.reduce((s, a) => s + a.line, 0) };
 }
-const bookingAddons = id => db.prepare('SELECT name, qty, unit_price, total FROM booking_addons WHERE booking_id=? ORDER BY name').all(id);
+const bookingAddons = id => db.prepare('SELECT ba.name, ba.qty, ba.unit_price, ba.total, a.code FROM booking_addons ba LEFT JOIN addons a ON a.id=ba.addon_id WHERE ba.booking_id=? ORDER BY ba.name').all(id);
 const newCode = () => {
   let c;
   do { c = 'HDC-' + crypto.randomBytes(16).toString('hex').toUpperCase(); }
@@ -362,7 +366,7 @@ window.__set=set;
 </script>`;
 const FIND_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
 const MENU_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
-const MENU_SCRIPT = `<script>(function(){var d=document.querySelector('.hdr-menu');if(!d)return;var s=d.querySelector('summary');function sync(){if(s)s.setAttribute('aria-expanded',d.open?'true':'false');}d.addEventListener('toggle',sync);sync();document.querySelectorAll('.msheet a').forEach(function(a){a.addEventListener('click',function(){d.open=false;sync();});});})();</script>`;
+const MENU_SCRIPT = `<script>(function(){var d=document.querySelector('.hdr-menu');if(!d)return;var s=d.querySelector('summary');function sync(){if(s)s.setAttribute('aria-expanded',d.open?'true':'false');}d.addEventListener('toggle',sync);sync();document.querySelectorAll('.msheet a').forEach(function(a){a.addEventListener('click',function(){d.open=false;sync();});});window.addEventListener('scroll',function(){if(d.open){d.open=false;sync();}},{passive:true});})();</script>`;
 function guestChrome(currentPath, waitHref) {
   const onSearch = currentPath === '/search';
   const here = onSearch ? ' aria-current="page"' : '';
@@ -431,7 +435,7 @@ function page(title, body, opts = {}) {
     opts.htmlDataN != null && opts.htmlDataN !== '' ? `data-n="${esc(String(opts.htmlDataN))}"` : '',
     opts.htmlClass ? `class="${esc(String(opts.htmlClass))}"` : '',
   ].filter(Boolean).join(' ');
-  return `<!doctype html><html ${htmlAttrs}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html ${htmlAttrs}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 ${preconnect}${meta}${tags}${home ? '<script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rv");</script>' : '<script>document.documentElement.classList.add("js")</script>'}${css}</head><body class="${bodyClass}">
 ${demoSite() ? '<div class="demo-banner">Demo site: listings are examples, no real bookings or payments.</div>' : ''}
 ${header}<main>${body}</main>
@@ -554,7 +558,7 @@ function homePage({ destination = '', joined = false, error = '', values = {} } 
 <span class="credit">Stock media · example only</span></div>
 <div class="copy">
 <h1 class="hero-line">Take the day <em>off.</em><br>Stay till&nbsp;close.</h1>
-<p class="hero-sub">Book a day at a hotel pool, gym or spa. No room needed.</p>
+<p class="hero-sub">Book a day at a hotel pool, spa or gym anywhere in Australia, without an overnight stay. No room needed.</p>
 <form class="search" action="/search" method="get">
 <div class="seg"><label for="w">Where</label><select id="w" class="hdc-pick" name="destination" aria-label="Where"><option value="" data-icon="pin">All of Australia</option>${whereOptions('')}</select></div>
 <div class="seg"><label for="d">When</label><input id="d" class="hdc-date" type="date" name="date" min="${guestDates.min}" max="${guestDates.max}" value=""></div>
@@ -984,6 +988,7 @@ app.post('/waitlist', async (req, res) => {
   if (parsed.honeypot) return res.redirect(303, '/?waitlist=1#waitlist');
   if (parsed.error) return sendForm(400, parsed);
   try {
+    Unsubscribe.clearOnSignup(db, parsed.row.email);
     saveSignup(db, parsed.row);
   } catch (err) {
     console.error('waitlist: database save failed ' + err.message + ' ' + JSON.stringify({
@@ -1778,8 +1783,8 @@ ${field('Work email', 'email', 'type="email" required maxlength="254" autocomple
 <div class="fh-hero-copy">
 <p class="fh-kicker">For hotels</p>
 <h1>A quiet pool, <em>put to use.</em></h1>
-<p class="fh-lead">Hotel Day Club is for hotels in Australia. Local guests book your pool, gym or spa for the day, on the days you choose. They do not need a room.</p>
-<p class="fh-cta"><a class="btn btn-coral" href="#enquiry">Talk to us</a><a class="text-link" href="#dashboard">See how it works<span aria-hidden="true"> ↓</span></a></p>
+<p class="fh-lead">Turn unused hotel capacity into additional revenue. On the quiet days you choose, local guests book your pool, spa or gym for the day, without a room, and your team stays in control of every spot.</p>
+<p class="fh-cta"><a class="btn btn-coral" href="#enquiry">Become a Founding Hotel Partner</a><a class="text-link" href="#dashboard">See how it works<span aria-hidden="true"> ↓</span></a></p>
 </div>
 <picture class="fh-hero-ph"><source type="image/webp" srcset="/golden/img/fh-loungers-sm.webp 800w, /golden/img/fh-loungers.webp 1400w" sizes="(max-width:800px) 100vw, 560px"><img src="/golden/img/fh-loungers.jpg" alt="Rooftop pool with pergolas and loungers, city towers behind" width="1400" height="934" fetchpriority="high" decoding="async"></picture>
 </section>
@@ -1791,11 +1796,11 @@ ${fig('QR', 'check-in at your front desk')}
 </ul></section>
 <section class="wrap fh-why">
 <p class="fh-kicker">Why hotels list</p>
-<h2>Revenue from capacity you already have</h2>
+<h2>Turn quiet days into extra revenue</h2>
 <div class="fh-grid">
-${benefit('quiet', 'Fill the quiet hours', 'Weekday pool, gym and spa time often has room in it. Day guests can take that time. Your in-house guests always come first.')}
+${benefit('quiet', 'Earn from quiet days', 'Midweek pool, spa and gym time often has room to spare. Day guests pay to use it on the days you open, so capacity you already run can bring in extra revenue. Your in-house guests always come first.')}
 ${benefit('guests', 'Welcome local guests', 'They are new people through the door. Food and drink are never included in the pass. What they buy from you stays with the hotel.')}
-${benefit('control', 'You stay in control', 'Free to list, no monthly fee. You set the seating, prices, numbers and hours. You get a monthly statement of your bookings. The terms are set out in your hotel agreement.')}
+${benefit('control', 'You stay in control', 'Free to list, no monthly fee. You set the seating, prices, numbers and hours. Guests pay online when they book. We pay your share to your nominated bank account each month through Stripe, with a statement of every booking. The terms are set out in your hotel agreement.')}
 </div>
 </section>
 <section class="wrap fh-dash" id="dashboard">
@@ -1831,16 +1836,17 @@ ${check('Pause a day or block dates yourself')}
 <li><b>Guests book online.</b> You get the guest list by email the night before.</li>
 <li><b>On the day,</b> your front desk checks each booking in by QR code or by name, and points the guests to the pool. Guests buy any food and drink from you.</li>
 </ol>
-<p class="fh-day-job">On the day, the only job is check-in at the front desk. Each month you get a statement of your bookings.</p>
+<p class="fh-day-job">On the day, the only job is check-in at the front desk. Guests pay online when they book. We pay your share to your nominated bank account each month through Stripe, with a statement of every booking.</p>
 </section>
 <section class="fh-enquiry" id="enquiry"><div class="wrap fh-enquiry-in">
 <div class="fh-enquiry-copy">
-<h2>See if it suits the hotel.</h2>
-<p>Send us a note and we will walk you through how it would work for your hotel.</p>
+<h2>Become a Founding Hotel Partner</h2>
+<p>We are inviting a small group of hotels to be our founding partners. Send us a note and we will walk you through how it would work for your hotel.</p>
 <p>Hotels are invited. There is no sign-up form.</p>
+<p class="fh-cta"><a class="btn btn-coral" href="#enquiry-form">Become a Founding Hotel Partner</a></p>
 <p class="fh-mail">Prefer email? <a href="${href}">Talk to us at ${esc(contactEmail())}</a></p>
 </div>
-<div class="fh-form-card">${form}</div>
+<div class="fh-form-card" id="enquiry-form">${form}</div>
 </div></section>
 <section class="wrap fh-login-row"><details class="fh-login-box"${code ? ' open' : ''}><summary>Hotel partner login</summary>${hotelLoginPanel(code)}</details></section>
 </div>
@@ -1898,7 +1904,7 @@ function seatCell(b) {
   const label = spotLabel({ name: b.pass, holds: b.holds });
   const party = b.party || b.qty * (b.holds || 1);
   const rules = b.rules_ack_at ? `<div class="muted small" title="${esc(b.rules_text || '')}">Rules accepted</div>` : '';
-  const adds = b.addons ? `<div class="muted small">${esc(b.addons)}</div>` : '';
+  const adds = b.addons ? `<div class="muted small">${esc(labelAddonList(b.addons))}</div>` : '';
   return `<td>${esc(label)} × ${b.qty}<div class="muted small">${party} ${party === 1 ? 'person' : 'people'}</div>${rules}${adds}</td>`;
 }
 function parkingTag(b) {
@@ -1998,7 +2004,7 @@ function guestCards(rows, { checkin = true, hotelCol = false, redirect = '/hotel
     const label = spotLabel({ name: b.pass, holds: b.holds });
     const party = b.party || b.qty * (b.holds || 1);
     const rules = b.rules_ack_at ? '<div class="muted small">Rules accepted</div>' : '';
-    const adds = b.addons ? `<div class="muted small">${esc(b.addons)}</div>` : '';
+    const adds = b.addons ? `<div class="muted small">${esc(labelAddonList(b.addons))}</div>` : '';
     const action = statusCell(b, { checkin, redirect, day, compact: false, adminCancel, hotel });
     const arrivalLine = !arrival ? '' : arrival === 'detail'
       ? `<p>Expected arrival: ${arrivalCell(b.expected_arrival, 'detail')}</p>`
@@ -2086,16 +2092,32 @@ function checkinSearch(hotel, raw) {
     .all(hotel.id, like, short, short, GuestPrivacy.cutoff(hotel), like, like, digits, phoneLike, like, day, day);
 }
 const checkinHits = new Map();
-function checkinLimited(ip) {
+// A57: only misses (unknown or other-hotel codes) and name/phone/email searches count,
+// keyed by hotel + IP, so a busy arrival rush never locks reception out.
+function checkinKey(req) {
+  return String(req.hotel && req.hotel.id) + '|' + String(req.ip || 'unknown');
+}
+function checkinMisses(key) {
+  const row = checkinHits.get(key);
+  if (!row || Date.now() - row.start > 15 * 60 * 1000) return 0;
+  return row.n;
+}
+function checkinBlocked(req) {
+  return checkinMisses(checkinKey(req)) >= 30;
+}
+function checkinCountMiss(req) {
+  const key = checkinKey(req);
   const now = Date.now();
-  let row = checkinHits.get(ip);
+  let row = checkinHits.get(key);
   if (!row || now - row.start > 15 * 60 * 1000) row = { start: now, n: 0 };
   row.n += 1;
-  checkinHits.set(ip, row);
+  checkinHits.set(key, row);
   if (checkinHits.size > 4000) {
-    for (const [key, value] of checkinHits) if (now - value.start > 15 * 60 * 1000) checkinHits.delete(key);
+    for (const [k, value] of checkinHits) if (now - value.start > 15 * 60 * 1000) checkinHits.delete(k);
   }
-  return row.n > 30;
+}
+function checkinIsMiss(info) {
+  return !info || info.st === 'missing' || info.st === 'none' || info.st === 'other';
 }
 function checkinStatusText(info, hotel) {
   if (!info || !info.b) return '';
@@ -2129,12 +2151,16 @@ function renderCheckin(req, res) {
   const rawCode = String(req.query.code || '').trim().slice(0, 80);
   const code = ShortCode.canonical(rawCode) || parseBookingCode(rawCode) || rawCode;
   const q = String(req.query.q || '').trim().slice(0, 80);
-  if ((rawCode || q) && checkinLimited(req.ip || 'unknown')) {
+  if ((rawCode || q) && checkinBlocked(req)) {
     res.set('Retry-After', '900');
     return res.status(429).send(dashShell(h, `<div class="alert" role="alert">Too many lookups. Wait 15 minutes, then try again.</div>`, { here: '/hotel/checkin' }));
   }
   const info = rawCode ? checkinLookup(h, rawCode) : null;
   const found = q ? checkinSearch(h, q) : null;
+  if (!req.query.st) {
+    if (q) checkinCountMiss(req);
+    else if (rawCode && checkinIsMiss(info)) checkinCountMiss(req);
+  }
   const results = found ? (found.length
     ? `<p class="muted">${found.length} result${found.length === 1 ? '' : 's'}</p><div class="checkin-results">${found.map(row => checkinResultCard(row, h)).join('')}</div>`
     : '<p class="checkin-empty" role="status">No bookings match that search.</p>') : '';
@@ -2282,7 +2308,7 @@ ${StaticAssets.script('/block-cal.js')}</section>`, { live: true }));
 });
 app.post('/hotel/checkin', hotelAuth, (req, res) => {
   if (!sameSitePost(req)) return res.status(403).type('text/plain; charset=utf-8').send('Use the check-in form on this site.');
-  if (checkinLimited(req.ip || 'unknown')) {
+  if (checkinBlocked(req)) {
     res.set('Retry-After', '900');
     return res.status(429).type('text/plain; charset=utf-8').send('Too many lookups. Wait 15 minutes, then try again.');
   }
@@ -2292,6 +2318,7 @@ app.post('/hotel/checkin', hotelAuth, (req, res) => {
     return res.redirect(303, '/hotel/checkin?code=' + encodeURIComponent(preview));
   }
   let info = checkinLookup(req.hotel, rawCode);
+  if (checkinIsMiss(info)) checkinCountMiss(req);
   const code = info.b ? info.b.code : (parseBookingCode(rawCode) || ShortCode.canonical(rawCode) || rawCode);
   if (info.st === 'ready') {
     const booked = partyOf(info.b);
@@ -2437,7 +2464,10 @@ app.post('/internal/cron/hotel-mail', express.json(), (req, res) => {
   if (!check.ok) return res.status(403).end();
   const origin = seo.ORIGIN || `http://localhost:${PORT}`;
   HotelMail.tick(db, { now: clockNow(), signOps: payload => opsToken(payload), origin })
-    .then(result => res.json(result))
+    .then(result => {
+      const retention = Retention.tick(db, { now: clockNow() });
+      res.json({ ...result, retention });
+    })
     .catch(err => {
       console.error(err && err.stack ? err.stack : err);
       res.status(500).json({ error: 'tick failed' });
@@ -2496,7 +2526,7 @@ app.get('/hotel/print', hotelAuth, (req, res) => {
 <p>${esc(GuestCheckIn.line())}</p>
 <p class="no-print" style="margin:14px 0"><button class="btn btn-navy" type="button" onclick="print()">Print</button></p>
 <div class="tbl-wrap"><table class="tbl print-list"><thead><tr><th></th><th>Guest</th><th>Code</th><th>Seating</th><th>People</th><th>Notes</th></tr></thead><tbody>
-${rows.map(b => { const g = BookingGuests.headlineHtml(b, h, clockNow()); return `<tr><td><span class="print-tick"></span></td><td><b>${esc(g.title)}</b>${g.others}</td><td>${esc(b.code)}</td><td>${esc(spotLabel({ name: b.pass, holds: b.holds }))} × ${b.qty}</td><td>${b.party || b.qty * (b.holds || 1)}</td><td>${esc((b.notes || []).map(n => noteLabel(n, h)).join('; '))}${b.addons ? ' ' + esc(b.addons) : ''}</td></tr>`; }).join('') || '<tr><td colspan="6">No guests.</td></tr>'}
+${rows.map(b => { const g = BookingGuests.headlineHtml(b, h, clockNow()); return `<tr><td><span class="print-tick"></span></td><td><b>${esc(g.title)}</b>${g.others}</td><td>${esc(b.code)}</td><td>${esc(spotLabel({ name: b.pass, holds: b.holds }))} × ${b.qty}</td><td>${b.party || b.qty * (b.holds || 1)}</td><td>${esc((b.notes || []).map(n => noteLabel(n, h)).join('; '))}${b.addons ? ' ' + esc(labelAddonList(b.addons)) : ''}</td></tr>`; }).join('') || '<tr><td colspan="6">No guests.</td></tr>'}
 </tbody></table></div></div>`, { nav: 'hotel', bare: true }));
 });
 app.post('/hotel/addons', hotelAuth, (req, res) => {
@@ -2772,6 +2802,7 @@ app.get('/admin', adminAuth, (req, res) => {
   const noteBody = notes.length ? notes.map(n => `<div class="pending-row"><div><b>${n.kind === 'incident' ? 'Incident' : 'No-show'}</b> · ${esc(n.guest_name)} · ${esc(n.code)}<div class="adm-muted small">${esc(displayName({ name: n.hotel }))} · ${esc(nice(n.date))} · ${esc(HotelClock.iso(n.created_at))}${n.note ? ' · ' + esc(n.note) : ''}</div></div></div>`).join('') : '<p class="adm-muted">No notes yet. Hotels log a no-show or an incident from the guest list.</p>';
   const inner = `${AdminShell.flash(req.query.msg)}
 ${AdminShell.heading('Overview', 'All active hotels. Cancelled bookings are not counted.')}
+<p class="adm-muted">${esc(Retention.adminLine(db))}</p>
 ${AdminShell.tiles(tot, addonAll)}
 ${AdminShell.byHotel(per, tot)}
 <div class="adm-split">${AdminShell.attention(counts)}${AdminShell.recent(recent)}</div>
@@ -2819,13 +2850,18 @@ ${hotels.map(hotelConfirm).join('')}</section>`;
   res.send(AdminShell.page('/admin/hotels', inner, { title: 'Hotels', ...counts }));
 });
 app.get('/admin/waitlist.csv', adminAuth, (req, res) => {
-  const rows = db.prepare('SELECT email, first_name, place, role, hotel_name, destination, marketing_opt_in, created_at, updated_at FROM waitlist ORDER BY id').all()
+  const rows = Unsubscribe.withoutSuppressed(db, db.prepare('SELECT email, first_name, place, role, hotel_name, destination, marketing_opt_in, created_at, updated_at FROM waitlist ORDER BY id').all())
     .map(row => ({ ...row, created_at: HotelClock.iso(row.created_at), updated_at: HotelClock.iso(row.updated_at) }));
   sendCsv(res, 'waitlist.csv', waitlistCsv(rows));
 });
 app.post('/admin/waitlist/delete', adminAuth, (req, res) => {
   if (!ownForm(req, res)) return;
   const id = parseInt(req.body.id, 10);
+  const row = id ? db.prepare('SELECT email FROM waitlist WHERE id=?').get(id) : null;
+  if (row && String(req.body.suppress || '') === '1') {
+    Unsubscribe.suppress(db, row.email, 'admin_delete');
+    return adminGo(res, '/admin/messages', 'Removed that waitlist signup and added it to the unsubscribe list.', 'waitlist');
+  }
   if (id) db.prepare('DELETE FROM waitlist WHERE id=?').run(id);
   return adminGo(res, '/admin/messages', id ? 'Removed that waitlist signup.' : 'Nothing to remove.', 'waitlist');
 });
@@ -2846,15 +2882,17 @@ ${r.handled ? '' : `<form method="post" action="/admin/messages/handled"><input 
 ${body}</section>`;
 }
 function waitlistSection() {
-  const waitRows = db.prepare('SELECT * FROM waitlist ORDER BY id DESC LIMIT 500').all();
+  const waitRows = Unsubscribe.withoutSuppressed(db, db.prepare('SELECT * FROM waitlist ORDER BY id DESC LIMIT 500').all());
+  const suppressedN = Unsubscribe.suppressedCount(db);
   const note = paths.dataDir()
     ? 'These rows are stored in the database on the persistent disk. They are not shown on the public site. Download a CSV or a database backup if you want a copy off this server.'
     : 'These rows are stored on this server only. They are not shown on the public site. Download the CSV before a redeploy if the spreadsheet connection is not set up. This disk is cleared when the app is redeployed.';
   const table = waitRows.length ? `<div class="adm-table adm-stack"><table><thead><tr><th>Email</th><th>Name</th><th>Place</th><th>Role</th><th>Hotel</th><th>Destination</th><th>Alerts</th><th>Added</th><th>Actions</th></tr></thead><tbody>
-${waitRows.map(w => `<tr><td data-label="Email">${esc(w.email)}</td><td data-label="Name">${esc(w.first_name)}</td><td data-label="Place">${esc(w.place)}</td><td data-label="Role">${esc(w.role)}</td><td data-label="Hotel">${esc(w.hotel_name)}</td><td data-label="Destination">${esc(w.destination)}</td><td data-label="Alerts">${Number(w.marketing_opt_in) === 1 ? 'Yes' : 'No'}</td><td data-label="Added">${esc(HotelClock.iso(w.created_at))}</td><td data-label="Actions"><form method="post" action="/admin/waitlist/delete"><input type="hidden" name="id" value="${w.id}"><button class="btn adm-btn-d">Delete</button></form></td></tr>`).join('')}
+${waitRows.map(w => `<tr><td data-label="Email">${esc(w.email)}</td><td data-label="Name">${esc(w.first_name)}</td><td data-label="Place">${esc(w.place)}</td><td data-label="Role">${esc(w.role)}</td><td data-label="Hotel">${esc(w.hotel_name)}</td><td data-label="Destination">${esc(w.destination)}</td><td data-label="Alerts">${Number(w.marketing_opt_in) === 1 ? 'Yes' : 'No'}</td><td data-label="Added">${esc(HotelClock.iso(w.created_at))}</td><td data-label="Actions"><form method="post" action="/admin/waitlist/delete"><input type="hidden" name="id" value="${w.id}"><label class="small"><input type="checkbox" name="suppress" value="1" checked> and suppress</label> <button class="btn adm-btn-d">Delete</button></form></td></tr>`).join('')}
 </tbody></table></div>` : '<p class="adm-muted">No waitlist signups stored on this server.</p>';
   return `<section class="adm-card" id="waitlist"><div class="adm-card-h"><h2>Waitlist</h2><a class="btn adm-btn-p" href="/admin/waitlist.csv">Download CSV</a></div>
 <p class="adm-muted small">${note}</p>
+<p class="adm-muted small">Unsubscribed or suppressed emails: ${suppressedN}. These are kept so nobody who asked to leave is emailed again, and they are left out of this list and the CSV.</p>
 ${table}</section>`;
 }
 app.get('/admin/messages', adminAuth, (req, res) => {
@@ -2937,12 +2975,48 @@ app.get('/admin/export/hotels.csv', adminAuth, (req, res) => {
   sendCsv(res, 'hotels.csv', hotelsCsv(rows));
 });
 
+function unsubscribeShell(inner) {
+  return page('Unsubscribe', `<div class="wrap sec narrow"><p class="contact-kicker">Email preferences</p>${inner}</div>`, {
+    analytics: false, index: false, path: '/unsubscribe', guestD2: true,
+  });
+}
+function unsubscribeBadLink(res) {
+  return res.status(400).send(unsubscribeShell(`<h1 class="l-title">This unsubscribe link is not valid</h1>
+<p class="lead">The link may be incomplete or out of date. Email <a href="mailto:${esc(contactEmail())}">${esc(contactEmail())}</a> and we will take you off the list.</p>`));
+}
+app.get('/unsubscribe', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const email = Unsubscribe.normEmail(req.query.e);
+  if (!email || !Unsubscribe.tokenOk(email, req.query.t, SECRET)) return unsubscribeBadLink(res);
+  res.send(unsubscribeShell(`<h1 class="l-title">Unsubscribe from Hotel Day Club emails?</h1>
+<p class="lead">Press the button to stop launch news and hot-day alerts to ${esc(email)}.</p>
+<form method="post" action="/unsubscribe">
+<input type="hidden" name="e" value="${esc(email)}"><input type="hidden" name="t" value="${esc(String(req.query.t))}">
+<button class="btn btn-coral" type="submit">Unsubscribe</button>
+</form>`));
+});
+app.post('/unsubscribe', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const src = req.body && (req.body.e || req.body.t) ? req.body : req.query;
+  const email = Unsubscribe.normEmail(src.e);
+  if (!email || !Unsubscribe.tokenOk(email, src.t, SECRET)) return unsubscribeBadLink(res);
+  Unsubscribe.suppress(db, email, req.body && req.body.e ? 'unsubscribe_page' : 'one_click');
+  res.send(unsubscribeShell(`<h1 class="l-title">You're unsubscribed</h1>
+<p class="lead">We won't send launch news or hot-day alerts to ${esc(email)} again. We keep a record of this email and the date so it stays off our list.</p>
+<p><a href="/">Back to Hotel Day Club</a></p>`));
+});
+
 app.get('/about', (req, res) => {
   const copy = seo.pageCopy('about');
   const body = `<div class="wrap sec narrow about-page">
 <p class="contact-kicker">About</p>
 <h1 class="l-title">Hotel Day Club</h1>
 <p class="lead">We help people book a few hours at a hotel pool, spa or gym without staying overnight.</p>
+<section class="about-story" aria-labelledby="about-story-h">
+<h2 id="about-story-h" class="about-commit-h">Why we started</h2>
+<p>Hotel Day Club started with a simple thought: some of the nicest pools, spas and wellness spaces around are inside hotels, yet most of us only get to enjoy them when we book a room for the night. Plenty of people live close to a hotel pool they have never swum in, and plenty of hotels have quiet days when there is room for more guests.</p>
+<p>So we set out to connect locals with hotel pools, spas and wellness facilities for the day, without an overnight stay. Guests get an easy way to enjoy a proper day off close to home, and hotels get a way to welcome new people and earn from space they already look after, with their overnight guests always coming first. We are starting with a small group of founding hotels and plan to grow across Australia.</p>
+</section>
 <section class="about-commit" aria-labelledby="about-commit-h">
 <h2 id="about-commit-h" class="about-commit-h">What we hold ourselves to</h2>
 <ul class="about-commit-list">
@@ -3071,6 +3145,7 @@ ensureAccess(db);
 HotelAmenities.ensure(db);
 ensureArrival(db);
 ensureExplore(db);
+fixDemoPoolBarHours(db);
 require('./demoPhotos').applyDemoPhotos(db);
 seedPerformance(db);
 seedGuestNames(db);
@@ -3222,7 +3297,15 @@ function destinationPage(d) {
   const body = hotels.length
     ? `<div class="fh-grid">${cards}</div>`
     : `<p>No day passes in ${esc(d.name)} yet. Join the waitlist and we'll email you when one opens.</p><p><a class="btn btn-coral" href="/?destination=${encodeURIComponent(d.id)}#waitlist">Join the waitlist</a></p>`;
-  return `<div class="wrap sec"><h1 class="l-title">${esc(d.title)}</h1><p class="lead">${esc(d.intro)}</p>${body}</div>`;
+  const about = d.about ? `<p class="dest-about">${esc(d.about)}</p>` : '';
+  const faqs = (d.faqs || []).length
+    ? `<section class="dest-faq" aria-labelledby="dest-faq-h"><h2 id="dest-faq-h">${esc(d.name)} questions</h2>${d.faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}<p><a href="/faq">More questions</a> · <a href="/guides">Day pass guides</a></p></section>`
+    : '';
+  const near = (d.nearby || []).map(destinationBySlug).filter(Boolean);
+  const nearby = near.length
+    ? `<nav class="dest-nearby" aria-labelledby="dest-near-h"><h2 id="dest-near-h">Nearby destinations</h2><ul>${near.map(n => `<li><a href="/destinations/${esc(n.slug)}">${esc(n.name)}</a></li>`).join('')}</ul></nav>`
+    : '';
+  return `<div class="wrap sec dest-page"><h1 class="l-title">${esc(d.title)}</h1><p class="lead">${esc(d.intro)}</p>${about}${body}${faqs}${nearby}</div>`;
 }
 app.get('/destinations/:slug', (req, res) => {
   const d = destinationBySlug(req.params.slug);
@@ -3319,6 +3402,7 @@ app.listen(PORT, () => {
   console.log(`Hotel Day Club demo on http://localhost:${PORT}`);
   console.log('data: database at ' + paths.dbPath());
   backups.startScheduler(db);
+  Retention.startScheduler(db);
   HotelMail.startScheduler(db, {
     signOps: payload => opsToken(payload),
     origin: seo.ORIGIN || `http://localhost:${PORT}`,

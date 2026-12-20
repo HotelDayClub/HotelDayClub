@@ -137,7 +137,7 @@ seedDb.close();
     assert.strictEqual(dayHoursMap(decList.body)['2026-11-20'], '9am\u20136pm', 'sheet day hours map outside the season');
     assert.ok(exploreBlock(decList.body).includes('8am\u20137pm'), 'explore cards december hours');
     assert.ok(!exploreBlock(decList.body).includes('9am\u20136pm'), 'no regular hours on december explore cards');
-    const decCheckout = await get(port, `/checkout?hotel=harbourside-lido&date=${DEC}&pass=lounger&qty=1`);
+    const decCheckout = await get(port, `/checkout?hotel=harbourside-lido&date=${DEC}&pass=entry&qty=1`);
     assert.ok(decCheckout.body.includes('8am\u20137pm'), 'checkout included access december');
     assert.ok(decCheckout.body.includes('Sydney CBD'), 'checkout area name');
     const decApi = JSON.parse((await get(port, `/api/availability?hotel=harbourside-lido&date=${DEC}&qty=1&pass=lounger`)).body);

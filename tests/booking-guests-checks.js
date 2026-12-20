@@ -11,8 +11,24 @@ const dbPath = path.join(dir, 'daypass.db');
 process.env.DB_PATH = dbPath;
 const db = require('../db');
 const { seed, ensureSchedules } = require('../seed');
+const { HotelClock } = require('../calendar');
+const { dayClosure } = require('../offering');
 seed(db);
 ensureSchedules(db);
+
+function nextBookableDate(db, hotel, passCode, qty) {
+  const pass = db.prepare('SELECT * FROM pass_types WHERE hotel_id=? AND code=?').get(hotel.id, passCode);
+  if (!pass) throw new Error('missing pass ' + passCode);
+  const soldStmt = db.prepare("SELECT COALESCE(SUM(qty),0) n FROM bookings WHERE pass_type_id=? AND date=? AND status!='cancelled'");
+  const blocked = db.prepare('SELECT 1 FROM blocked_dates WHERE hotel_id=? AND date=?');
+  for (let n = 1; n <= 90; n++) {
+    const date = HotelClock.offset(hotel, n);
+    if (dayClosure(db, hotel, date)) continue;
+    if (blocked.get(hotel.id, date)) continue;
+    if (soldStmt.get(pass.id, date).n + qty <= pass.daily_cap) return date;
+  }
+  throw new Error('no open date with capacity for ' + passCode + ' x' + qty);
+}
 
 assert.ok(BookingGuests.validGuestName('Sarah Lee'));
 assert.ok(!BookingGuests.validGuestName('Sarah'));
@@ -51,13 +67,14 @@ function start(port) {
 }
 
 (async () => {
-  const h = db.prepare("SELECT slug FROM hotels WHERE slug='saltwater-terrace'").get();
+  const hotel = db.prepare("SELECT * FROM hotels WHERE slug='saltwater-terrace'").get();
+  const date = nextBookableDate(db, hotel, 'lounger', 2);
   const port = 3361;
   const child = await start(port);
   try {
     const base = {
-      hotel: h.slug,
-      date: '2026-12-05',
+      hotel: hotel.slug,
+      date,
       pass: 'lounger',
       qty: '2',
       name: 'Sarah Lee',
