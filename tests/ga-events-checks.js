@@ -55,7 +55,7 @@ assert.strictEqual(emptySearch.search_term, '(all)');
 const calls = [];
 globalThis.gtag = function () { calls.push(Array.from(arguments)); };
 function stubNav(key, value) {
-  const nav = globalThis.navigator || {};
+  const nav = globalThis.navigator || (globalThis.navigator = {});
   Object.defineProperty(nav, key, { value, configurable: true, writable: true });
 }
 stubNav('doNotTrack', '0');
