@@ -57,7 +57,7 @@
 11.3 Nothing in this clause 11 excludes, restricts or modifies any right or remedy you have under the Australian Consumer Law or any other law that cannot lawfully be excluded.
 
 ## 12. Cancellations and changes by you
-12.1 See our [Cancellation & Refund Policy](/refunds) (it forms part of these Terms). In short: free cancellation until 24 hours before the start of your pass's access hours. After that, no refund for change of mind. Bookings made inside that window can't be cancelled for free, and we tell you this before you pay. If you receive a refund, we do not deduct a card or payment-processing fee from it.
+12.1 See our [Cancellation & Refund Policy](/refunds) (it forms part of these Terms). In short: free cancellation until 24 hours before the start of your pass's access hours. After that, no refund for change of mind, or if you don't turn up. Bookings made inside that window can't be cancelled for free, and we tell you this before you pay. If you receive a refund, we do not deduct a card or payment-processing fee from it.
 
 ## 13. Changes or cancellations by the Hotel or us
 13.1 If the Hotel closes or limits the facility you booked (for example, for weather, maintenance, an event or safety), or we have to cancel, we'll tell you as soon as we can and you can choose a **full refund** of the amount you paid, or a **free rebooking**. We do not deduct a card or payment-processing fee from any refund.

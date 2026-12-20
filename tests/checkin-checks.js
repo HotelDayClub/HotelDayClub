@@ -243,6 +243,24 @@ async function runServer() {
     assert.ok(stamped.checked_in_at);
     assert.strictEqual(stamped.arrived_count, 4);
 
+    // A57: a busy arrival rush of successful check-ins from one IP must never lock reception out.
+    const rushDb = new Database(dbPath);
+    const rushIns = rushDb.prepare(`INSERT INTO bookings(code,hotel_id,pass_type_id,date,qty,unit_price,total,guest_name,email,phone,status,party)
+      VALUES (?,?,?,?,1,45,45,?,?,?,'confirmed',1)`);
+    for (let i = 0; i < 40; i++) rushIns.run('HDC-RUSH' + String(i).padStart(2, '0'), salt.id, pass, day, 'Rush Guest ' + i, 'rush' + i + '@example.com', '0412 555 000');
+    rushDb.close();
+    const rushIp = { 'X-Forwarded-For': '203.0.113.91', Cookie: jar };
+    for (let i = 0; i < 40; i++) {
+      const code = 'HDC-RUSH' + String(i).padStart(2, '0');
+      const look = await get(port, '/hotel/checkin?code=' + code, rushIp);
+      assert.strictEqual(look.status, 200, 'rush lookup ' + i);
+      const conf = await post(port, '/hotel/checkin', { code, confirm: '1', r: '/hotel/checkin' }, rushIp);
+      assert.strictEqual(conf.status, 303, 'rush confirm ' + i);
+      const res = await get(port, conf.headers.location, rushIp);
+      assert.strictEqual(res.status, 200, 'rush result ' + i);
+      assert.ok(res.body.includes('Checked in'), 'rush checked in ' + i);
+    }
+
     const ip = { 'X-Forwarded-For': '203.0.113.90', Cookie: jar };
     for (let i = 0; i < 30; i++) {
       const res = await get(port, '/hotel/checkin?code=HDC-NOPE' + i, ip);

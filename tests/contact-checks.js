@@ -281,7 +281,8 @@ const valid = {
     assert.strictEqual((figs.match(/<li>/g) || []).length, 4, 'four facts in the figure strip');
     assert.strictEqual((pitch.body.match(/class="fh-card"/g) || []).length, 3, 'three benefit cards');
     const pitchText = pitch.body.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
-    assert.ok(!/\d\s*%|commission|stripe|payout|sydney site|\u2014/i.test(pitchText), 'no %, commission, payout or em-dash on For hotels');
+    assert.ok(pitchText.includes('Guests pay online when they book. We pay your share to your nominated bank account each month through Stripe, with a statement of every booking.'));
+    assert.ok(!/\d\s*%|commission|payout|sydney site|\u2014/i.test(pitchText), 'no %, commission, payout or em-dash on For hotels');
     assert.ok(!/spots? left|of \d+ booked/i.test(pitchText), 'no invented availability figures');
     const hotelValid = { form: 'hotel', name: 'Hana Host', hotel: 'Harbour View Hotel', email: 'hana@hotel.example', message: '' };
     const noHotel = await post(port, '/contact', { ...hotelValid, hotel: '' }, { 'X-Forwarded-For': '203.0.113.61' });

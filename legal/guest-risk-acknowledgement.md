@@ -43,7 +43,6 @@
 8.1 Contact: {{CONTACT_EMAIL}}. We do not publish a home address.
 
 ---
-### Schedule A: Short version for the confirmation email and the check-in screen
-*This schedule is labelled separately from the numbered clauses.*
+### Schedule A: The short safety reminder we send before your visit
 
 > **Before you swim:** Unless the listing says otherwise, no lifeguard is on duty. Pools, spas and saunas carry risks of serious injury and drowning. No diving. No swimming after alcohol. Supervise children at all times. Follow staff directions and the hotel's rules. Look after your own belongings. In an emergency, alert staff and call **000**.

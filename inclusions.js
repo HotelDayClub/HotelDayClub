@@ -43,6 +43,17 @@ const INCLUSIONS = [
 
 const BY_CODE = Object.fromEntries(INCLUSIONS.map(item => [item.code, item]));
 const FOOD_DRINK = new Set(['welcome', 'food', 'poolside']);
+const RETIRED_ADDONS = new Set(['cabana']);
+function displayAddonName(a) {
+  const name = String((a && a.name) || '');
+  const code = String((a && a.code) || '');
+  if (RETIRED_ADDONS.has(code) || /^cabana upgrade$/i.test(name)) return 'Cabana (old extra)';
+  return name;
+}
+function labelAddonList(text) {
+  return String(text || '').replace(/Cabana upgrade/gi, 'Cabana (old extra)');
+}
+
 const FOOD_NOTE = FOOD_RULE;
 const PASS_FOOD_LINE = FOOD_RULE;
 
@@ -297,7 +308,7 @@ function priceBit(n) {
   return Number(n) > 0 ? `<span class="extra-price">${money(n)} <small>(demo)</small></span>` : '';
 }
 function addonsHtml(items, offers) {
-  const rows = (offers || []).filter(a => a && a.code !== 'late' && !FOOD_DRINK.has(a.code));
+  const rows = (offers || []).filter(a => a && a.code !== 'late' && !FOOD_DRINK.has(a.code) && !RETIRED_ADDONS.has(a.code));
   const parkingOff = items.find(i => i.code === 'parking' && i.mode === 'off');
   const list = rows.map(i => `<label class="extra"><input type="checkbox" name="addon" value="${esc(i.code)}" data-price="${Number(i.price) || 0}" data-per="${esc(i.per || 'guest')}"><span class="extra-name">${esc(i.name)}</span>${priceBit(i.price)}</label>`).join('');
   const off = parkingOff ? '<p class="muted small">Parking is not offered with this pass.</p>' : '';
@@ -385,7 +396,7 @@ ${rows}
 }
 
 module.exports = {
-  INCLUSIONS, FOOD_NOTE, PASS_FOOD_LINE, FOOD_DRINK, SEAT_PHOTO, seatPhoto, loadInclusions, ensureInclusions, saveInclusions, syncAddonEdit,
+  INCLUSIONS, FOOD_NOTE, PASS_FOOD_LINE, FOOD_DRINK, RETIRED_ADDONS, displayAddonName, labelAddonList, SEAT_PHOTO, seatPhoto, loadInclusions, ensureInclusions, saveInclusions, syncAddonEdit,
   includedHtml, includedLines, includedText, includedNote, includedBlock, amenityLines, foodSentence, guestFoodLine,
   addonsHtml, inclusionsForm, beatsHtml, hoursHtml, hoursInner, policyHtml, policyInner,
 };

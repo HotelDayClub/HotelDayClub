@@ -99,7 +99,7 @@ function alts(html, where) {
     assert.ok(home.includes('rel="canonical" href="https://www.hoteldayclub.com.au/"'));
     const homeDesc = 'Book a hotel pool, spa or gym for the day in Australia, no room needed. We&#39;re launching soon, so join the waitlist.';
     assert.ok(!home.includes('<p class="kicker">Hotel day passes in Australia</p>'), 'hero kicker removed, headline sits on the photo');
-    assert.ok(home.includes('<p class="hero-sub">Book a day at a hotel pool, gym or spa. No room needed.</p>'));
+    assert.ok(home.includes('<p class="hero-sub">Book a day at a hotel pool, spa or gym anywhere in Australia, without an overnight stay. No room needed.</p>'));
     assert.ok(home.includes('<h1 class="hero-line">Take the day <em>off.</em><br>Stay till&nbsp;close.</h1>'));
     assert.ok(!home.includes('minutes from home, no room needed.'));
     assert.ok(!home.includes('class="lead">A hotel pool'));
@@ -157,6 +157,8 @@ function alts(html, where) {
     const homeLd = ld(home);
     assert.ok(homeLd.some(n => n['@type'] === 'Organization' && n.email === 'hello@hoteldayclub.com.au'));
     assert.ok(homeLd.some(n => n['@type'] === 'WebSite'));
+    const site = homeLd.find(n => n['@type'] === 'WebSite');
+    assert.deepStrictEqual(site.alternateName, ['Hotel Day Club Australia', 'hoteldayclub.com.au']);
     assert.ok(!homeLd.some(n => n['@type'] === 'SearchAction' || n.potentialAction));
     assert.ok(!JSON.stringify(homeLd).includes('aggregateRating'));
     assert.ok(!home.includes('rel="preconnect" href="https://www.googletagmanager.com"'));
@@ -235,8 +237,8 @@ function alts(html, where) {
     const map = text(await get(port, '/sitemap.xml'));
     assert.ok(map.includes('https://www.hoteldayclub.com.au/faq'));
     assert.ok(map.includes('https://www.hoteldayclub.com.au/contact'));
-    assert.ok(map.includes('https://www.hoteldayclub.com.au/destinations/sydney'));
-    for (const empty of ['melbourne', 'brisbane', 'gold-coast', 'byron-bay', 'cairns', 'perth']) {
+    assert.ok(!map.includes('/destinations/sydney'));
+    for (const empty of ['sydney', 'bondi', 'manly', 'north-sydney', 'eastern-suburbs', 'parramatta', 'melbourne', 'brisbane', 'gold-coast', 'byron-bay', 'cairns', 'perth']) {
       assert.ok(!map.includes('/destinations/' + empty), empty);
     }
     assert.ok(map.includes('https://www.hoteldayclub.com.au/guides/what-is-a-hotel-day-pass'));
@@ -270,7 +272,7 @@ function alts(html, where) {
     assert.ok(titleOf(demo).length <= 60);
 
     const sydney = text(await get(port, '/destinations/sydney'));
-    assert.ok(sydney.includes('content="index, follow"'));
+    assert.ok(sydney.includes('content="noindex, follow"'));
     assert.ok(sydney.includes('Sydney hotel pool day passes'));
     assert.ok(sydney.includes('fictional'));
     assert.ok(sydney.includes('href="/h/harbourside-lido"'));
@@ -289,17 +291,26 @@ function alts(html, where) {
     assert.ok(sydneyCards.includes('Not a hotel that has signed up.'));
     assert.ok(!sydneyCards.includes('These are fictional example listings, not hotels that have signed up.'));
     const flip = new Database(dbPath);
-    flip.prepare("UPDATE hotels SET area='Melbourne' WHERE slug='manly-sands'").run();
+    flip.prepare("UPDATE hotels SET area='Melbourne', is_demo=0 WHERE slug='manly-sands'").run();
     flip.close();
     const listed = text(await get(port, '/destinations/melbourne'));
     assert.ok(listed.includes('content="index, follow"'));
     assert.ok(listed.includes('Manly Sands'));
     assert.ok(text(await get(port, '/sitemap.xml')).includes('/destinations/melbourne'));
     const back = new Database(dbPath);
-    back.prepare("UPDATE hotels SET area='Northern Beaches' WHERE slug='manly-sands'").run();
+    back.prepare("UPDATE hotels SET area='Northern Beaches', is_demo=1 WHERE slug='manly-sands'").run();
     back.close();
     assert.ok(text(await get(port, '/destinations/melbourne')).includes('content="noindex, follow"'));
 
+    const mapAfter = text(await get(port, '/sitemap.xml'));
+    const listedUrls = [...mapAfter.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+    for (const loc of listedUrls) {
+      const path = loc.replace('https://www.hoteldayclub.com.au', '') || '/';
+      if (path.startsWith('/destinations/')) {
+        const page = text(await get(port, path));
+        assert.ok(!page.includes('content="noindex'), 'sitemap lists noindex page ' + path);
+      }
+    }
     const guides = text(await get(port, '/guides'));
     assert.ok(guides.includes('content="index, follow"'));
     assert.ok(guides.includes('/guides/how-to-choose-a-hotel-pool-day-pass'));
@@ -313,6 +324,11 @@ function alts(html, where) {
     assert.ok(!JSON.stringify(articleLd).includes('"Person"'));
     assert.ok(article.includes('content="index, follow"'));
     oneH1(article, 'article');
+    assert.ok(article.includes('Each listing shows what is included and the full price before you book.'));
+    assert.ok(!article.includes('The page should say which'));
+    const choosePage = text(await get(port, '/guides/how-to-choose-a-hotel-pool-day-pass'));
+    assert.ok(choosePage.includes("the listing shows both before you book."));
+    assert.ok(!choosePage.includes('those belong on the listing and in the risk warning'));
     assert.strictEqual((await get(port, '/guides/not-a-guide')).status, 404);
 
     const missing = await get(port, '/this-page-is-not-real');
@@ -424,7 +440,7 @@ function alts(html, where) {
     assert.ok(hiw.includes('does-this-demo-charge-a-card'));
     assert.strictEqual(titleOf(hiw), 'Help centre: how hotel day passes work · Hotel Day Club');
     const choose = text(await get(port, '/guides/how-to-choose-a-hotel-pool-day-pass'));
-    assert.ok(choose.includes('kids\u2019 hours'));
+    assert.ok(choose.includes('children\u2019s hours, and the listing shows both before you book.'));
     assert.ok(choose.includes('Food and drink are not sold through Hotel Day Club. You buy and pay for them at the venue.'));
     assert.ok(!choose.includes('optional food and drink credit'));
     assert.ok(!choose.includes('prepaid food and drink credit'));

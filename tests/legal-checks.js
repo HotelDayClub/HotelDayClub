@@ -503,7 +503,23 @@ function start(port, extra = {}) {
     assert.ok(privacy.body.includes('no-show or an incident'));
     assert.ok(privacy.body.includes('We do not send marketing email or SMS yet'));
     assert.ok(!privacy.body.includes('two-factor authentication'));
-    assert.ok(privacy.body.includes('no automatic deletion period'));
+    assert.ok(!privacy.body.includes('no automatic deletion period'));
+    assert.ok(privacy.body.includes('12 months after the visit date'));
+    assert.ok(privacy.body.includes('Hotels stop seeing guest names and contact details on their screens and lists 30 days after the visit.'));
+    assert.ok(privacy.body.includes('13.5 We only state deletion timeframes that we will actually run as operational processes.'));
+    assert.ok(!privacy.body.includes('13.6 '));
+    assert.ok(privacy.body.includes('the full name of each person attending'));
+    assert.ok(privacy.body.includes('the names of people attending'));
+    assert.ok(privacy.body.includes('What we tell you at checkout'));
+    assert.ok(privacy.body.includes('What we tell you on the waitlist and enquiry forms'));
+    assert.ok(!privacy.body.includes('Short form, shown'));
+    assert.ok(privacy.body.includes('Optional: you can choose to get hot-day alerts and offers by email or SMS, and unsubscribe at any time.'));
+    const riskPage = await get(port, '/risk');
+    assert.ok(riskPage.body.includes('The short safety reminder we send before your visit'));
+    assert.ok(!riskPage.body.includes('Short version for the confirmation email'));
+    const termsNoShow = await get(port, '/terms');
+    assert.ok(termsNoShow.body.includes('no refund for change of mind, or if you don&#39;t turn up'));
+
     assert.ok(privacy.body.includes('Server logs and backups'));
     assert.ok(!privacy.body.includes('Payment is processed by Stripe'));
     assert.ok(!privacy.body.includes('your IP address'));
@@ -539,9 +555,10 @@ function start(port, extra = {}) {
     onlyThisMail(forHotels.body, 'for-hotels');
     assert.ok(forHotels.body.includes('mailto:hello@hoteldayclub.com.au?subject=Hotel%20Day%20Club%20-%20partnership%20enquiry'));
     assert.ok(!/75%|25%/.test(forHotels.body));
-    assert.ok(forHotels.body.includes('Free to list, no monthly fee. You set the seating, prices, numbers and hours. You get a monthly statement of your bookings. The terms are set out in your hotel agreement.'));
+    assert.ok(forHotels.body.includes('Free to list, no monthly fee. You set the seating, prices, numbers and hours. Guests pay online when they book. We pay your share to your nominated bank account each month through Stripe, with a statement of every booking. The terms are set out in your hotel agreement.'));
     assert.ok(forHotels.body.includes('Your in-house guests always come first.'));
-    assert.ok(!/paid monthly|payout|stripe/i.test(forHotels.body), 'no payout wording on For hotels');
+    assert.ok(forHotels.body.includes('Guests pay online when they book. We pay your share to your nominated bank account each month through Stripe, with a statement of every booking.'));
+    assert.ok(!/75%|25%|commission/i.test(forHotels.body));
     assert.ok(!forHotels.body.includes('You stay in control. You stay in control.'));
     const publicPaths = ['/', '/for-hotels', '/how-it-works', '/faq', '/contact', '/privacy', '/terms', '/refunds', '/risk', '/guides', '/h/saltwater-terrace', '/destinations/sydney', '/destinations/melbourne', '/hotel/login', '/checkout?hotel=skyline-rooftop&date=' + encodeURIComponent(freeSky.date) + '&pass=chair&qty=1'];
     const legalPaths = new Set(['/privacy', '/terms', '/refunds', '/risk']);
@@ -552,7 +569,9 @@ function start(port, extra = {}) {
       const visibleCopy = doc.body.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ');
       assert.ok(!/\d+\s*%/.test(visibleCopy), pathName + ' shows a percent');
       if (!legalPaths.has(pathName)) {
-        assert.ok(!/stripe/i.test(doc.body), pathName + ' mentions Stripe');
+        if (pathName !== '/for-hotels') {
+          assert.ok(!/stripe/i.test(doc.body), pathName + ' mentions Stripe');
+        }
         assert.ok(!doc.body.includes('98 227 458 028'), pathName);
       }
       const footerAt = doc.body.indexOf('<footer');

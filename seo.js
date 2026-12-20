@@ -80,7 +80,7 @@ const GUIDES = [
     description: 'A hotel day pass is a day at a hotel pool, gym or spa without booking a room. Here is how that works in Australia.',
     paras: [
       'A hotel day pass is time at a hotel without an overnight stay. You book the pool, the gym, the spa or a daybed for set hours, then check in at the desk.',
-      'The hotel decides what is included. One listing might be a lounger and a towel. Another might add a gym session or a treatment. The page should say which, and it should show the price before you confirm.',
+      'The hotel decides what is included. One pass might be a lounger and a towel. Another might add gym access or a treatment. Each listing shows what is included and the full price before you book.',
       'Hotel Day Club is a way to find those passes across Australia. We are the booking side. The hotel still runs the pool, sets the rules and takes the guest on the day.',
       'This website is a demo. The hotels you can open today are fictional examples with stock photos. They are not partners, and a booking on this site does not take a payment. Join the waitlist if you want a note when a real pass is available near you.',
     ],
@@ -106,10 +106,117 @@ const GUIDES = [
     paras: [
       'Start with the hours. A day pass is not a room, and it is not the whole day unless the hotel says so. The listing should show when you can arrive and when you have to leave.',
       'Read what is included before you compare prices. Pool, gym, spa, towel and parking are different things. Food and drink are not sold through Hotel Day Club. You buy and pay for them at the venue.',
-      'Check who can come. The person booking needs to be 18 or over. Each hotel sets its own age rule and kids’ hours, and those belong on the listing and in the risk warning.',
+      'Check who can come. The person booking needs to be 18 or over. Each hotel sets its own age rule and children’s hours, and the listing shows both before you book.',
       'Look at the pool itself. Indoor or outdoor, heated or not, and whether rain on its own closes it. Rain is not a closure by itself. If the hotel closes the facility, the refund page is the place that explains the choice you get.',
       'We do not publish star ratings or review counts. Use the hours, the inclusions and the price on the page. On this demo, treat every hotel as an example. The photos are stock, and no real booking is taken.',
     ],
+  },
+  {
+    "slug": "what-to-expect-when-booking-a-hotel-day-pass",
+    "lastmod": "2026-12-18",
+    "h1": "What to expect when booking a hotel day pass",
+    "title": "What to expect booking a hotel day pass",
+    "description": "A simple walk-through of booking a hotel day pass in Australia, from choosing a pass to checking in with your QR code and heading home.",
+    "sections": [
+      [
+        "Before you book",
+        "Start with the listing. It shows the hours, whether the pool is indoor or outdoor and heated or not, the age rules, what is included and the full price. Check how many guests each pass fits, and whether the price is per person or per booking."
+      ],
+      [
+        "Choosing your pass and date",
+        "Pick a date, then choose a pass such as pool entry, a sun lounger or a daybed. Add optional extras such as parking or gym access if the hotel offers them. The total updates before you confirm."
+      ],
+      [
+        "At checkout",
+        "The person booking needs to be 18 or over. You will see the cancellation time for your date and the hotel rules, and you tick one box to accept the terms. This website is a demo, so checkout does not take a payment and no real booking is made."
+      ],
+      [
+        "Your confirmation",
+        "Once a booking is confirmed, you get a confirmation page with your booking code and QR code, and a confirmation email is sent to the address you gave."
+      ],
+      [
+        "On the day",
+        "Arrive within your pass hours and check in at the place shown on your listing or confirmation. Show your QR code or booking code, and bring photo ID if the hotel asks for it. Towels are included unless the listing says to bring your own."
+      ],
+      [
+        "Food and drink",
+        "Food and drink are not sold through Hotel Day Club. You buy and pay for them at the venue."
+      ],
+      [
+        "If plans change",
+        "Free cancellation is available up to 24 hours before your access hours start, unless you booked inside that window. If the hotel closes the facility you booked, you choose a full refund or a free rebooking."
+      ]
+    ]
+  },
+  {
+    "slug": "pool-day-passes-for-couples",
+    "lastmod": "2026-12-18",
+    "h1": "Hotel pool day passes for couples",
+    "title": "Hotel pool day passes for couples",
+    "description": "Ideas for planning a relaxed hotel pool or spa day for two in Australia, and what to check on the listing before you book a day pass.",
+    "sections": [
+      [
+        "A day off together, without a night away",
+        "A hotel day pass can be an easy way to spend time together without booking a room. Think a slow morning by the pool, an afternoon at a spa, or a sunny day close to home."
+      ],
+      [
+        "Pick the right seating",
+        "If you want to sit together, look for a daybed or another pass that fits two. The listing shows how many guests each pass fits and whether the price is for the booking or per person."
+      ],
+      [
+        "Check the age rules",
+        "Some hotel pools and spas are adults only, which can suit a quiet couples day. Others welcome children. The listing shows the age rule before you book."
+      ],
+      [
+        "Look at spa facilities",
+        "If a spa is the plan, check what is included. A pass might cover a pool, sauna or steam room. Treatments are only included where the listing says so."
+      ],
+      [
+        "Food and drink",
+        "Food and drink are not sold through Hotel Day Club. You buy and pay for them at the venue. If you would like lunch or a drink by the pool, check what the hotel has on site."
+      ],
+      [
+        "Plan the timing",
+        "Passes run for set hours, so check when you can arrive and when you need to leave. Booking ahead gives you a better chance of getting the date you want."
+      ]
+    ]
+  },
+  {
+    "slug": "day-passes-for-families",
+    "lastmod": "2026-12-18",
+    "h1": "Hotel day passes for families",
+    "title": "Hotel day passes for families",
+    "description": "What families should check before booking a hotel pool day pass in Australia, including age rules, kids hours, seating and supervision.",
+    "sections": [
+      [
+        "A family day by the pool",
+        "A hotel pool day can be a simple outing for families, with no overnight stay. Before you book, a few checks help the day run smoothly."
+      ],
+      [
+        "Check the age rules and kids hours",
+        "Each hotel sets its own age rules and children hours, and the listing shows both. Some pools welcome children all day, some only at certain times, and some are adults only."
+      ],
+      [
+        "An adult books and supervises",
+        "The person booking needs to be 18 or over. An adult on the booking supervises each child."
+      ],
+      [
+        "Choose seating that fits everyone",
+        "Look at how many guests each pass fits. One booking can cover up to 6 people, so pick the passes and quantity that suit your family."
+      ],
+      [
+        "Look for family friendly features",
+        "Listings can mention things like a shallow end, lifeguard availability or shaded seating. Read the listing details and the hotel rules before you book."
+      ],
+      [
+        "What to bring",
+        "Swimwear, sunscreen and hats. Towels are included unless the listing says to bring your own. Bring photo ID if the listing says it is required."
+      ],
+      [
+        "Food and drink",
+        "Food and drink are not sold through Hotel Day Club. You buy and pay for them at the venue."
+      ]
+    ]
   },
 ];
 
@@ -220,7 +327,7 @@ function homeJsonLd(email) {
         areaServed: 'AU',
       },
     },
-    { '@type': 'WebSite', name: BRAND, url: ORIGIN + '/' },
+    { '@type': 'WebSite', name: BRAND, url: ORIGIN + '/', alternateName: ['Hotel Day Club Australia', 'hoteldayclub.com.au'] },
   );
 }
 
@@ -345,8 +452,38 @@ function robotsTxt() {
   ].join('\n');
 }
 
+// A55: fixed last-changed dates for marketing and guide pages. Bump a date only when that page's copy changes.
+const SITEMAP_LASTMOD = {
+  '/': '2026-12-18',
+  '/search': '2026-11-25',
+  '/for-hotels': '2026-12-18',
+  '/how-it-works': '2026-11-25',
+  '/faq': '2026-12-18',
+  '/contact': '2026-11-25',
+  '/about': '2026-12-18',
+  '/privacy': '2026-11-25',
+  '/terms': '2026-11-25',
+  '/refunds': '2026-11-25',
+  '/risk': '2026-11-25',
+  '/guides': '2026-12-18',
+};
+const GUIDES_LASTMOD_DEFAULT = '2026-11-25';
+const DESTINATIONS_LASTMOD = '2026-12-18';
+
+function sitemapLastmod(p) {
+  const path = String(p || '');
+  if (SITEMAP_LASTMOD[path]) return SITEMAP_LASTMOD[path];
+  if (path.startsWith('/guides/')) {
+    const g = GUIDES.find(x => '/guides/' + x.slug === path);
+    return g ? (g.lastmod || GUIDES_LASTMOD_DEFAULT) : '';
+  }
+  if (path.startsWith('/destinations/')) return DESTINATIONS_LASTMOD;
+  // Hotel listings have no stored change date, so lastmod is left out rather than guessed.
+  return '';
+}
+
 function sitemapDocument(urls) {
-  const body = urls.map(u => `  <url><loc>${xml(u.loc)}</loc><lastmod>${xml(u.lastmod)}</lastmod></url>`).join('\n');
+  const body = urls.map(u => `  <url><loc>${xml(u.loc)}</loc>${u.lastmod ? `<lastmod>${xml(u.lastmod)}</lastmod>` : ''}</url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
 }
 
@@ -382,6 +519,13 @@ function faqItems(mailHtml, mailText) {
     { q: 'What do I accept at checkout?', html: 'The key risk points are shown on the page, with the full risk warning, the hotel\'s rules and the group rules in a section you can open. One required box confirms you are 18 or over and accept the <a href="/terms">Customer Terms</a>, the <a href="/refunds">Cancellation and Refund Policy</a>, the hotel\'s rules and the risk warning. The collection notice explains how your details are shared with the hotel. Hot-day alerts by email are a separate box, left unticked, and are not required.' },
     { q: 'What are the hours?', html: 'Each hotel sets its own hours. A day pass is not sold past the time a room-guests-only period starts. Late access, where a hotel offers it, starts only after that period ends and stops when the pool closes.' },
     { q: 'What should I bring?', html: 'Towels are included with every pass by default. If a hotel opts out, the listing shows Bring your own towel. Photo ID when the listing says it is required. Swimwear, and sunscreen if the pool is outdoors.' },
+    { q: 'Can I change my booking?', html: 'There is no self-service change for the date, pass or number of guests. If you are still inside the free cancellation window, you can cancel and book again. If you are not sure, email us with your booking code and we will help. We will not change your booked date, pass or price without your agreement.' },
+    { q: 'What if I am running late?', html: 'Your pass is for the hours on your confirmation, so a late arrival does not extend your time. Arrive within those hours and check in with your QR code or booking code. If you think you will miss your hours, contact the hotel or email us before you arrive.' },
+    { q: 'Can I transfer my booking to someone else?', html: 'The booking is checked against the name on it, and photo ID may be asked for to match that name. If someone else needs to use it, email us with your booking code before the day and we will tell you what is possible.' },
+    { q: 'Can I book for a group?', html: 'Yes. One booking can cover up to 6 people. Pick the pass and quantity that fits your group, and the listing shows how many guests each pass is for. For more than 6 people, make separate bookings if spots are available.' },
+    { q: 'Can I use the gym and the pool together?', html: 'Only if the listing says so. Each pass lists what it includes. Some hotels offer gym access as a paid add-on, which you can add before you confirm. The listing shows the price before you book.' },
+    { q: 'What if my QR code is not working?', html: 'Give the front desk your booking code instead. It is on your confirmation page and in your confirmation email. If neither works, email us with your booking code and we will help.' },
+    { q: 'What if the hotel refuses entry?', html: 'If entry is refused for a reason that is not your fault, such as the hotel being overbooked or the facility being closed, you can choose a full refund of the amount you paid or a free rebooking. If entry is refused because the hotel rules shown at checkout were broken, for example no required ID, being under the age rule or unsafe behaviour, a refund is not payable unless the law requires one. Your rights under the Australian Consumer Law still apply.' },
     { q: 'Do you show ratings or reviews?', html: 'No. Listings say New. This site does not publish star ratings or review counts.' },
     { q: 'How do I contact you?', html: `Email ${mailHtml} for a booking, a complaint, or a privacy request.`, text: `Email ${mailText} for a booking, a complaint, or a privacy request.` },
   ];
@@ -438,7 +582,9 @@ function guideHtml(guide) {
   const table = guide.comparison ? '<h2>At a glance</h2><div class="gd-tablewrap">' + guideComparisonTable() + '<p class="gd-scroll-hint">Swipe to see more</p></div>' : '';
   const body = guide.comparison
     ? guide.sections.map(([h, p]) => `<h2>${esc(h)}</h2><p>${p.includes('<a ') ? p : esc(p)}</p>`).join('') + '<p class="gd-note">This is a demo site. Listings are examples and no real bookings are taken.</p>'
-    : guide.paras.map(p => `<p>${esc(p)}</p>`).join('');
+    : guide.sections
+      ? guide.sections.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('') + '<p class="gd-note">This is a demo site. Listings are examples and no real bookings are taken.</p>'
+      : guide.paras.map(p => `<p>${esc(p)}</p>`).join('');
   const tail = guide.comparison
     ? '<p class="gd-cta"><a class="btn btn-coral" href="/search">Browse passes</a></p>'
     : '';
@@ -453,6 +599,6 @@ module.exports = {
   ORIGIN, DEFAULT_IMAGE, LOGO, PAGES, GUIDES,
   siteIndexable, legalPagesIndexable, robotsContent, fullTitle, clampDesc, absolute, shortName,
   listingTitle, listingDescription, pageCopy, crumbs, graph, homeJsonLd, listingJsonLd, articleJsonLd,
-  headMeta, robotsTxt, sitemapDocument, canonicalRedirect,
+  headMeta, robotsTxt, sitemapDocument, sitemapLastmod, canonicalRedirect,
   faqItems, faqHtml, faqJsonLd, guideBySlug, guideIndexHtml, guideHtml,
 };
