@@ -8,17 +8,16 @@ const BookingGuests = require('./bookingGuests');
 const CATALOG = [
   { code: 'gym', name: 'Gym access', blurb: 'Use the gym on the same day.', per: 'guest', price: 25, cap: 20 },
   { code: 'parking', name: 'Parking', blurb: 'One car space for the day.', per: 'booking', price: 20, cap: 25 },
-  { code: 'cabana', name: 'Cabana upgrade', blurb: 'A reserved cabana for your group.', per: 'booking', price: 80, cap: 6 },
   { code: 'robe', name: 'Towel & robe pack', blurb: 'An extra towel and a robe.', per: 'guest', price: 15, cap: 30 },
   { code: 'late', name: 'Late access', blurb: 'Stay until the pool closes, after day-pass hours end. It does not run past closing time.', per: 'guest', price: 35, cap: 12 },
 ];
 const PRESETS = {
-  'saltwater-terrace': { gym: { enabled: 1, price: 25, cap: 20 }, parking: { enabled: 1, price: 18, cap: 30 }, cabana: { enabled: 1, price: 85, cap: 6 }, robe: { enabled: 0 }, late: { enabled: 0, price: 35, cap: 15 } },
-  'skyline-rooftop': { gym: { enabled: 1, price: 20, cap: 25 }, parking: { enabled: 1, price: 40, cap: 16 }, cabana: { enabled: 1, price: 95, cap: 4 }, robe: { enabled: 1, price: 18, cap: 20 }, late: { enabled: 0, price: 40, cap: 10 } },
-  'harbourside-lido': { gym: { enabled: 1, price: 30, cap: 15 }, parking: { enabled: 1, price: 45, cap: 12 }, cabana: { enabled: 0 }, robe: { enabled: 1, price: 22, cap: 20 }, late: { enabled: 0, price: 30, cap: 10 } },
-  'palm-court': { gym: { enabled: 0 }, parking: { enabled: 0 }, cabana: { enabled: 1, price: 60, cap: 8 }, robe: { enabled: 1, price: 12, cap: 25 }, late: { enabled: 0, price: 25, cap: 15 } },
-  'manly-sands': { gym: { enabled: 0 }, parking: { enabled: 1, price: 15, cap: 20 }, cabana: { enabled: 1, price: 70, cap: 6 }, robe: { enabled: 0 }, late: { enabled: 0, price: 32, cap: 12 } },
-  'bayview-spa': { gym: { enabled: 1, price: 25, cap: 12 }, parking: { enabled: 1, price: 28, cap: 18 }, cabana: { enabled: 1, price: 110, cap: 5 }, robe: { enabled: 1, price: 20, cap: 20 }, late: { enabled: 0 } },
+  'saltwater-terrace': { gym: { enabled: 1, price: 25, cap: 20 }, parking: { enabled: 1, price: 18, cap: 30 }, robe: { enabled: 0 }, late: { enabled: 0, price: 35, cap: 15 } },
+  'skyline-rooftop': { gym: { enabled: 1, price: 20, cap: 25 }, parking: { enabled: 1, price: 40, cap: 16 }, robe: { enabled: 1, price: 18, cap: 20 }, late: { enabled: 0, price: 40, cap: 10 } },
+  'harbourside-lido': { gym: { enabled: 1, price: 30, cap: 15 }, parking: { enabled: 1, price: 45, cap: 12 }, robe: { enabled: 1, price: 22, cap: 20 }, late: { enabled: 0, price: 30, cap: 10 } },
+  'palm-court': { gym: { enabled: 0 }, parking: { enabled: 0 }, robe: { enabled: 1, price: 12, cap: 25 }, late: { enabled: 0, price: 25, cap: 15 } },
+  'manly-sands': { gym: { enabled: 0 }, parking: { enabled: 1, price: 15, cap: 20 }, robe: { enabled: 0 }, late: { enabled: 0, price: 32, cap: 12 } },
+  'bayview-spa': { gym: { enabled: 1, price: 25, cap: 12 }, parking: { enabled: 1, price: 28, cap: 18 }, robe: { enabled: 1, price: 20, cap: 20 }, late: { enabled: 0 } },
 };
 
 const ALL_WEEK = '0,1,2,3,4,5,6';
@@ -99,6 +98,7 @@ function ensureAddons(db) {
       const o = (PRESETS[h.slug] && PRESETS[h.slug][a.code]) || {};
       ins.run(h.id, a.code, a.name, a.blurb, o.price ?? a.price, o.cap ?? a.cap, a.per, o.enabled ? 1 : 0, sort);
     });
+    db.prepare("UPDATE addons SET enabled=0 WHERE code='cabana'").run();
   })();
 }
 

@@ -67,7 +67,7 @@ const RAW_CATEGORIES = [
   {
     id: 'changes-and-cancellations',
     title: 'Changes and cancellations',
-    blurb: 'Free cancellation, date changes and closures.',
+    blurb: 'Free cancellation, closures and rain.',
     icon: 'refresh',
     articles: [
       { id: 'can-i-cancel-for-free', q: 'Can I cancel for free?', from: 'faq:Can I cancel for free?' },

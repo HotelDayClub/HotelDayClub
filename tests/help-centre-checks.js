@@ -86,6 +86,8 @@ async function main() {
     assert.ok(hiw.body.includes('id="do-i-need-a-towel"'));
     assert.ok(hiw.body.includes('id="cant-find-booking-email"'));
     assert.ok(hiw.body.includes('No, towels are included unless the listing says to bring your own.'));
+    assert.ok(hiw.body.includes('Free cancellation, closures and rain.'));
+    assert.ok(!hiw.body.includes('date changes and closures'));
 
     const faqBefore = await get(port, '/faq');
     const faqAfter = faqBefore.body;

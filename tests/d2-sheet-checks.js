@@ -218,7 +218,7 @@ function cdp(WS, wsUrl) {
           summary: !!document.querySelector('.d2-total'),
           dateText: dateRow ? dateRow.textContent.trim() : '',
           dateHasHours: dateRow ? /hotel time|\\d+am|\\d+pm/i.test(dateRow.textContent) : true,
-          fitsOnCards: passes.length >= 3 && passes.every(el => /Fits \\d+/.test(el.textContent)),
+          fitsOnCards: passes.length >= 3 && passes.every(el => /Fits \\d+, price per/.test(el.textContent)),
           passCount: passes.length,
           bookLabel: go ? go.textContent.trim() : '',
         };

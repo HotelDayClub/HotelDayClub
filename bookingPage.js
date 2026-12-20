@@ -1,4 +1,5 @@
 const { esc, money, nice } = require('./util');
+const { displayAddonName } = require('./inclusions');
 const { displayName } = require('./hotelName');
 const { ShortCode } = require('./shortCode');
 const { CheckoutFlow } = require('./checkout');
@@ -64,7 +65,8 @@ class TicketView {
   }
 
   static addonName(a) {
-    return Number(a.qty) > 1 ? `${a.name} \u00d7 ${a.qty}` : String(a.name);
+    const name = displayAddonName(a);
+    return Number(a.qty) > 1 ? `${name} \u00d7 ${a.qty}` : name;
   }
 
   static addonPrice(a, demo) {

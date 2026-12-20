@@ -156,7 +156,7 @@ class AdminShell {
     });
     const css = `${StaticAssets.fontLinks()}${StaticAssets.stylesheet('/tokens.css')}${StaticAssets.stylesheet('/styles.css')}${StaticAssets.stylesheet('/app.css')}${StaticAssets.stylesheet('/golden/site.css')}`;
     const banner = demoSite() ? '<div class="demo-banner">Demo site: listings are examples, no real bookings or payments.</div>' : '';
-    return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 ${meta}${css}</head><body class="adm">
 ${banner}
 <header class="adm-top"><div class="adm-top-in">

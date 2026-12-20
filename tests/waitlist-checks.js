@@ -201,7 +201,7 @@ function cookie(res) {
     assert.ok(hotels.body.includes('Talk to us'));
     assert.ok(hotels.body.includes('mailto:hello@hoteldayclub.com.au?subject=Hotel%20Day%20Club%20-%20partnership%20enquiry'));
     assert.ok(!/75%|25%|partner hotel/i.test(hotels.body));
-    assert.ok(hotels.body.includes('Free to list, no monthly fee. You set the seating, prices, numbers and hours. You get a monthly statement of your bookings. The terms are set out in your hotel agreement.'));
+    assert.ok(hotels.body.includes('Free to list, no monthly fee. You set the seating, prices, numbers and hours. Guests pay online when they book. We pay your share to your nominated bank account each month through Stripe, with a statement of every booking. The terms are set out in your hotel agreement.'));
     assert.ok(hotels.body.includes('Your in-house guests always come first.'));
     assert.ok(!/\bcommission\b/i.test(hotels.body));
     assert.ok(hotels.body.includes('Hotel partner login'));

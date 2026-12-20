@@ -138,7 +138,8 @@ class ListingD2 {
 
   static fitsLine(pass) {
     const holds = Number(pass && pass.holds) || 1;
-    return `Fits ${holds}`;
+    if (holds <= 1) return 'Fits 1, price per person';
+    return `Fits ${holds}, price per booking`;
   }
 
   static passGroups(passes) {
@@ -147,12 +148,21 @@ class ListingD2 {
       return i < 0 ? KIND_ORDER.length : i;
     };
     const known = new Set(GROUPS.flatMap(g => g.kinds));
-    return GROUPS.map((g, gi) => ({
-      title: g.title,
-      passes: (passes || [])
+    return GROUPS.map((g, gi) => {
+      const rows = (passes || [])
         .filter(p => (gi === 0 ? !known.has(p.kind || 'custom') || g.kinds.includes(p.kind || 'custom') : g.kinds.includes(p.kind || 'custom')))
-        .sort((a, b) => rank(a.kind) - rank(b.kind)),
-    })).filter(g => g.passes.length);
+        .sort((a, b) => rank(a.kind) - rank(b.kind));
+      const kinds = new Set(rows.map(p => p.kind));
+      let title = g.title;
+      if (g.kinds.includes('cabana') || g.kinds.includes('daybed')) {
+        const cabana = kinds.has('cabana');
+        const daybed = kinds.has('daybed');
+        if (cabana && daybed) title = 'Cabanas and daybeds';
+        else if (cabana) title = 'Cabanas';
+        else if (daybed) title = 'Daybeds';
+      }
+      return { title, passes: rows };
+    }).filter(g => g.passes.length);
   }
 
   static cardHref(slug, pass, { date, qty } = {}) {
@@ -576,7 +586,7 @@ ${galleryHtml(h, null)}
 ${titleHeadHtml(h, heading, addressLine, headDesc, keyFactsHtml(h, factCtx))}
 ${bookBarHtml(fromHtml, dateLabel, qty, dayScarcity)}
 <div class="d2-tabs" id="d2-tabs"><div class="in"><nav aria-label="On this page"><a href="#passes" aria-current="true">Passes</a>${hasExplore ? '<a href="#explore">Explore</a>' : ''}<a href="#details">Details</a></nav><a class="d2-datebtn" href="#book" id="d2-pill" data-open="date">${icon('cal')}<span id="d2-pill-t">${esc(dateLabel)}</span></a></div></div>
-<section class="d2-s" id="passes"><h2>Passes</h2><p class="d2-muted">Price per spot.${demo ? ' Example photos.' : ''}</p>
+<section class="d2-s" id="passes"><h2>Passes</h2><p class="d2-muted">Each price is for the guests that pass fits, as shown on the card.${demo ? ' Example photos.' : ''}</p>
 <div class="d2-pass-groups">${sections}</div>
 </section>
 ${exploreBlock}
@@ -654,16 +664,22 @@ if(track&&lb){
   if(scroll!==false&&lbTrack){var w=lbTrack.clientWidth||1;lbTrack.scrollLeft=idx*w;}
   preload(idx+1);
  }
+ var lbScroll=0;
  function openLb(i,el){
   from=el||document.activeElement;
+  if(!lb.open) lbScroll=window.scrollY||window.pageYOffset||0;
   if(!lb.open&&lb.showModal) lb.showModal();
   document.body.classList.add('d2-lock');
   show(i,true);
-  var c=$('.g-lb-close',lb); if(c) c.focus();
+  var c=$('.g-lb-close',lb); if(c) c.focus({preventScroll:true});
  }
  function closeLb(){
   document.body.classList.remove('d2-lock');
   if(lb.open) lb.close();
+ }
+ function restoreLbScroll(){
+  document.body.classList.remove('d2-lock');
+  window.scrollTo(0,lbScroll);
  }
  imgs.forEach(function(img,i){img.addEventListener('click',function(){openLb(i,img);});});
  $$('.g-thumb').forEach(function(th){th.addEventListener('click',function(){openLb(parseInt(th.getAttribute('data-i'),10)||0,th);});});
@@ -672,8 +688,8 @@ if(track&&lb){
  $('.g-lb-prev',lb).addEventListener('click',function(){show(idx-1);});
  $('.g-lb-next',lb).addEventListener('click',function(){show(idx+1);});
  $('.g-lb-close',lb).addEventListener('click',function(){closeLb();});
- lb.addEventListener('close',function(){document.body.classList.remove('d2-lock');if(from&&from.focus) from.focus();});
- lb.addEventListener('cancel',function(){document.body.classList.remove('d2-lock');});
+ lb.addEventListener('close',function(){restoreLbScroll();if(from&&from.focus) from.focus({preventScroll:true});window.scrollTo(0,lbScroll);});
+ lb.addEventListener('cancel',function(){restoreLbScroll();});
  lb.addEventListener('keydown',function(e){
   if(e.key==='ArrowRight'){e.preventDefault();show(idx+1);}
   else if(e.key==='ArrowLeft'){e.preventDefault();show(idx-1);}

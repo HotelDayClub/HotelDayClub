@@ -6,7 +6,7 @@ const seo = require('./seo');
 const { demoSite, operatorEmail } = require('./siteMode');
 const mailer = require('./mailer');
 const { eventWindow, passCalendarLink } = require('./calendar');
-const { loadInclusions, includedText } = require('./inclusions');
+const { loadInclusions, includedText, displayAddonName } = require('./inclusions');
 const { forPass, accessText } = require('./access');
 const { directionsHref } = require('./arrival');
 const brand = require('./brand');
@@ -97,7 +97,7 @@ function bookingNotice(info) {
   const demo = !!info.demo;
   const place = info.area ? `${info.area}, Australia` : 'Australia';
   const extras = Array.isArray(info.addons) && info.addons.length
-    ? info.addons.map(a => `${a.name} × ${a.qty}: ${a.totalLabel}`).join('\n')
+    ? info.addons.map(a => `${displayAddonName(a)} × ${a.qty}: ${a.totalLabel}`).join('\n')
     : 'None';
   const facts = [
     ['Hotel', info.hotelName],
@@ -299,7 +299,7 @@ async function bookingMessage(db, code) {
   const email = String(row.email || '').trim();
   if (!/^\S+@\S+\.\S+$/.test(email)) return { invalid: true };
   const hotel = db.prepare('SELECT * FROM hotels WHERE id=?').get(row.hotel_id);
-  const adds = db.prepare('SELECT name, qty, total FROM booking_addons WHERE booking_id=? ORDER BY name').all(row.id);
+  const adds = db.prepare('SELECT ba.name, ba.qty, ba.total, a.code FROM booking_addons ba LEFT JOIN addons a ON a.id=ba.addon_id WHERE ba.booking_id=? ORDER BY ba.name').all(row.id);
   const view = hoursView(db, hotel, row.date);
   const note = row.cancel_note || cancelNote(db, hotel, row.date, row.created_at || undefined);
   const window = eventWindow(db, hotel, row.date);
@@ -332,7 +332,7 @@ async function bookingMessage(db, code) {
     included,
     includedAccess,
     buyAccess,
-    addons: adds.map(a => ({ name: a.name, qty: a.qty, totalLabel: money(a.total) })),
+    addons: adds.map(a => ({ name: displayAddonName(a), qty: a.qty, totalLabel: money(a.total) })),
     totalLabel: money(row.total),
     cancel: note,
     risk: swimNote(hotel || {}),

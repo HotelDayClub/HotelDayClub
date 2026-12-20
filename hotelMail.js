@@ -4,6 +4,7 @@ const { HotelClock, hotelZone } = require('./calendar');
 const { spotLabel } = require('./offering');
 const { share, isDemoHotel } = require('./analytics');
 const { displayName } = require('./hotelName');
+const { labelAddonList } = require('./inclusions');
 const BookingGuests = require('./bookingGuests');
 const mailer = require('./mailer');
 const { safeEqual } = require('./passwords');
@@ -186,13 +187,13 @@ function newBookingFor(db, code, opts = {}) {
     `Guest: ${head.title}`,
     namesUnder ? `Also: ${namesUnder}` : '',
     `Pass: ${seat} × ${b.qty}`,
-    b.addons ? `Add-ons: ${b.addons}` : '',
+    b.addons ? `Add-ons: ${labelAddonList(b.addons)}` : '',
     `Code: ${b.code}`,
     `Dashboard: ${dash}`,
   ].filter(Boolean).join('\n');
   const html = `<p style="margin:0 0 8px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;color:${brand['hdc-text']};"><b>${esc(head.title)}</b></p>
 ${head.others ? `<p style="margin:0 0 12px;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.4;color:${brand['hdc-secondary']};">${head.others}</p>` : ''}
-<p style="margin:0 0 8px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;color:${brand['hdc-text']};">${esc(nice(b.date))} · ${esc(seat)} × ${b.qty}${b.addons ? `<br>${esc(b.addons)}` : ''}<br><span style="color:${brand['hdc-secondary']};">Booking ${esc(b.code)}</span></p>
+<p style="margin:0 0 8px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;color:${brand['hdc-text']};">${esc(nice(b.date))} · ${esc(seat)} × ${b.qty}${b.addons ? `<br>${esc(labelAddonList(b.addons))}` : ''}<br><span style="color:${brand['hdc-secondary']};">Booking ${esc(b.code)}</span></p>
 <p style="margin:16px 0 0;"><a href="${esc(dash)}" style="font-family:Helvetica,Arial,sans-serif;font-size:15px;color:${brand['hdc-primary']};">Open dashboard</a></p>`;
   return { to: hotelRecipient(hotel), subject, text, html, hotel };
 }

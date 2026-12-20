@@ -661,3 +661,43 @@ a.ex img,a.dest-tile img,.d2-ex-card img,.d2-card img,article.ex .ph img,.search
   a.ex:hover img,a.dest-tile:hover img,.d2-ex-card:hover img,.d2-card:hover img,article.ex:hover .ph img,.search-page .ex:hover .ph img,
   a.ex:focus-visible img,a.dest-tile:focus-visible img,.d2-ex-card:focus-visible img,.d2-card:focus-visible img,article.ex:focus-within .ph img,.search-page .ex:focus-within .ph img{transform:none!important}
 }
+
+/* Mobile polish audit, 16 Dec 2026 */
+/* H1: narrow phones, keep the header inside the screen so the Menu button and bottom bars stay visible. */
+@media (max-width: 359px) {
+  .hdr .hdr-in, .hdr .wrap { padding-left: 10px; padding-right: 10px; gap: 6px; }
+  .hdr .logo img { height: 24px; width: auto; }
+  .hdr-m { gap: 4px; }
+  .hdr-m .ibtn, .hdr-menu > summary { padding-left: 8px; padding-right: 8px; }
+}
+/* L2: safe areas on notched phones, mainly when opened from the home screen. */
+.hdr { padding-top: env(safe-area-inset-top); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.demo-banner { padding-top: calc(6px + env(safe-area-inset-top)); padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right)); }
+.demo-banner + .hdr { padding-top: 0; }
+/* M2: keep the focused checkout field above the fixed Confirm booking bar when the keyboard is open. */
+.checkout input, .checkout select, .checkout textarea, .co input, .co select, .co textarea { scroll-margin-bottom: 120px; }
+html:has(.co-dock) { scroll-padding-bottom: 120px; }
+/* M1: hotel settings inclusion controls, easy to tap and no iPhone zoom. */
+.inc-edit select, .inc-edit input, .inc-note input { font-size: 16px; min-height: 44px; }
+/* L1: admin booking filters at 16px so iPhones do not zoom in. */
+.adm-filters input, .adm-filters select { font-size: 16px; }
+/* L3: tap targets at least 44px. */
+.d2-datebtn { min-height: 44px; }
+body.home .dest-chip { min-height: 44px; }
+.dash .side nav a, .dash .side a[href="/hotel/logout"], .logout { min-height: 44px; display: inline-flex; align-items: center; }
+.co-back, .back-link, a.print-link, .ftr-links a { min-height: 44px; display: inline-flex; align-items: center; }
+/* L4: swiping past the end of a sheet should not drag the page behind it. */
+.d2-sheet, .d2-ex-sheet, .g-lb, .d2-lb, .drawer, .drawer .dbody, .ssheet, .ssheet-body, .map-sheet, dialog { overscroll-behavior: contain; }
+/* L6: no double-tap zoom delay on controls, no long-press selection on buttons and nav labels. */
+button, .btn, summary, .hdr a, .hdr-nav a, .ibtn, nav a { touch-action: manipulation; }
+button, .btn, summary, .hdr-nav a, .ibtn { -webkit-user-select: none; user-select: none; }
+
+/* Destination pages: local copy, questions and nearby links */
+.dest-about{max-width:68ch;margin:12px 0 20px}
+.dest-faq,.dest-nearby{margin-top:36px;max-width:72ch}
+.dest-faq details{border-top:1px solid var(--hdc-border);padding:10px 0}
+.dest-faq summary{cursor:pointer;font-weight:650;min-height:44px;display:flex;align-items:center}
+.dest-nearby ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
+.dest-nearby a{display:inline-flex;align-items:center;min-height:44px}
+.about-story{margin:8px 0 24px}
+.about-story p{max-width:68ch}

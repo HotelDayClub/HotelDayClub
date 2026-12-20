@@ -8,7 +8,7 @@
 1.4 Customer information is held by the Hotel Day Club business, not as anyone's personal property. When a Pty Ltd is formed, that information will transfer to the company. It will also transfer if we sell or restructure the business. In each case it will still be handled under this policy (or an updated version we post). We will update clause 1.1 with the new entity's name and ABN (and any ACN) if that happens.
 
 ## 2. What we collect
-2.1 **Booking details:** your name, email, mobile number, booking date, hotel, pass, add-ons, party size, arrival window if you give one, and whether you checked in.
+2.1 **Booking details:** your name, email, mobile number, the full name of each person attending (we ask for this so the hotel knows who is on site), booking date, hotel, pass, add-ons, party size, arrival window if you give one, and whether you checked in.
 2.2 **Payment details:** we do not take payment on this site yet. No card number is collected or stored. When payments start, a payment provider will handle the card, and we will describe here what limited details we see.
 2.3 **Acceptance and consent records:** we store the time you accepted the terms, the hotel's rules and the risk warning, and the text you were shown.
 2.4 **Communications:** if you send us a message through the contact form, we store your name, email, topic, message and any booking code, and we email a copy to our contact address so we can reply. If you email us directly, we keep that email in our mail, not in the booking database.
@@ -36,7 +36,7 @@
 5.2 If children are included on a booking, we collect only a headcount or an age band for those children, not their names or other personal details.
 
 ## 6. Who we share it with
-6.1 **The hotel you booked:** the hotel you booked sees your name, email, mobile number, booking code, pass, party size and any note it records about your visit, so it can check you in. It does not see other hotels' guests. We do not sell your information or give it to hotels for their marketing.
+6.1 **The hotel you booked:** the hotel you booked sees your name, email, mobile number, the names of people attending, booking code, pass, party size and any note it records about your visit, so it can check you in. It does not see other hotels' guests. We do not sell your information or give it to hotels for their marketing.
 6.2 **Service providers** who help us run the business, and who may use the information only to provide services to us:
 6.2.2 website hosting and the booking application: Render, using an SQLite database on a persistent disk;
 6.2.3 website analytics: Google Analytics 4 (see clause 2.7);
@@ -77,11 +77,11 @@
 12.2 We do not otherwise use computer programs to make, or to substantially assist, decisions that we consider would significantly affect you. If that changes, we will update this clause.
 
 ## 13. Retention
-13.1 We keep booking details, guest notes and the marketing choice until we delete them. There is no automatic deletion period. You can ask us to delete what we do not need to keep by emailing {{CONTACT_EMAIL}}. A backup file may still hold a copy until that file is replaced. We do not yet ask hotels to delete their copy of a guest list after the visit.
+13.1 We de-identify the booker's name, email and mobile, the names of people attending, and guest notes on a booking 12 months after the visit date, unless that booking has an incident note. The booking id, hotel, date, quantity, amounts, status, refund and payout fields stay for our accounts. We delete hotel and partner enquiry records 12 months after last contact, or 24 months if the hotel asked us to stay in touch. We clear stored IP and browser data 90 days after we recorded them. Hotels stop seeing guest names and contact details on their screens and lists 30 days after the visit. You can ask us to delete what we do not need to keep by emailing {{CONTACT_EMAIL}}. A backup file may still hold a copy until that file is replaced. We do not yet ask hotels to delete their copy of a guest list after the visit.
 13.2 We keep incident records for as long as reasonably needed for any possible claim or insurer request.
 13.3 We keep marketing contact details until you unsubscribe. We then keep the suppression record described in clause 9.5.
 13.4 We delete or de-identify other personal information when we no longer need it for the purposes in this policy or to meet a legal obligation.
-13.6 We only state deletion timeframes that we will actually run as operational processes.
+13.5 We only state deletion timeframes that we will actually run as operational processes.
 
 ## 14. Data breaches
 14.1 If we become aware of a data breach that is likely to cause you serious harm, we will tell you and recommend steps you can take, and we will notify the Office of the Australian Information Commissioner where the law requires.
@@ -97,15 +97,13 @@
 17.1 Contact: {{CONTACT_EMAIL}}. We do not publish a home address.
 
 ---
-### Schedule A: Checkout collection notice
-*Short form, shown next to the "Pay" button. This schedule is labelled separately from the numbered policy clauses. Sharing with the hotel is explained in this notice, not a tick-box. The marketing box is optional and left unticked.*
+### Schedule A: What we tell you at checkout
 
 > We collect your name, email and mobile to make and manage this booking. We share them, with your booking details, with the hotel you booked so it can check you in and contact you about this booking. Some providers may store data overseas. See our Privacy Policy for how to access or correct your information or make a complaint. We record your consents with the policy version and the time.
 >
-> ☐ *(optional, unticked)* Send me hot-day alerts and offers by email/SMS. I can unsubscribe at any time.
+> Optional: you can choose to get hot-day alerts and offers by email or SMS, and unsubscribe at any time.
 
-### Schedule B: Waitlist and hotel-enquiry notice
-*Short form, shown on the waitlist, notify-me and hotel or partner enquiry forms. Labelled separately from the numbered policy clauses.*
+### Schedule B: What we tell you on the waitlist and enquiry forms
 
 > **Guests.** By joining the waitlist you consent to Hotel Day Club emailing you when day passes are available near you. This is not consent to hot-day alerts or other offers unless you separately opt in. Messages will identify Hotel Day Club and include a way to unsubscribe. Contact: {{CONTACT_EMAIL}}. See our Privacy Policy.
 >
