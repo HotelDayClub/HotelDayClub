@@ -288,3 +288,32 @@ body.guest.about-page .about-commit-list li{line-height:1.45;color:var(--hdc-tex
 /* ---------- Listing and search: demo label tidy ---------- */
 .d2 .d2-hero-tag{white-space:nowrap}
 
+
+
+/* Homepage concept: light editorial copy alongside the existing pool photography. */
+body.home.guest-d2 { --hdc-bg:#fff; --hdc-text:#242b2a; --hdc-secondary:#43514d; --hdc-border:#dbe1dc; --hdc-primary:#315b50; --hdc-hover:#24483e; --hdc-rose:#1b3047; --hdc-rose-hover:#304c63; --hdc-rose-ink:#315b50; --hdc-navy:#1b3047; --hdc-deep:#1b3047; --hdc-tint:#f5f7f4; --hdc-soft:#e6ede6; --hdc-sun:#cbd8c8; }
+body.home.guest-d2 .hdr { background:#fff; border-bottom:1px solid #e1e6e1; }
+body.home.guest-d2 .hero.hero-d1 { margin-top:0; background:#faf9f6; overflow:hidden; }
+body.home.guest-d2 .hero-d1 .ph { left:52%; width:48%; }
+body.home.guest-d2 .hero-d1 .ph:after { display:none; }
+body.home.guest-d2 .hero-d1 .copy { margin:0; width:52%; max-width:none; min-height:530px; padding:74px 4vw 64px 5vw; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
+body.home.guest-d2 .hero-d1 .hero-line { color:#242b2a; font-size:clamp(46px,5.3vw,78px); text-shadow:none; }
+body.home.guest-d2 .hero-d1 .hero-line em { color:#506e5e; }
+body.home.guest-d2 .hero-d1 .hero-sub { color:#43514d; font-size:18px; text-shadow:none; margin:20px 0 24px; }
+body.home.guest-d2 .hero-d1 .search { border:1px solid #dbe1dc; border-radius:20px; box-shadow:0 10px 30px rgba(25,45,39,.08); }
+body.home.guest-d2 .hero-d1 .search button[type="submit"] { background:#1b3047; color:#fff; }
+body.home.guest-d2 .hero-d1 .search button[type="submit"]:hover { background:#304c63; }
+body.home.guest-d2 .hero-d1 .popular span { color:#43514d; }
+body.home.guest-d2 .hero-d1 .popular a { color:#315b50; border-color:#b5c5ba; background:#fff; }
+body.home.guest-d2 .hero-d1 .popular a:hover { background:#e6ede6; }
+body.home.guest-d2 .hdr-right a.pill.pill-rose { background:#1b3047; border-color:#1b3047; color:#fff; }
+body.home.guest-d2 .hdr-right a.pill.pill-rose:hover { background:#304c63; }
+body.home.guest-d2 .hero-d1 .credit { right:16px; bottom:12px; top:auto; }
+@media (max-width:800px) {
+  body.home.guest-d2 .hero.hero-d1 { display:flex; flex-direction:column; }
+  body.home.guest-d2 .hero-d1 .ph { position:relative; inset:auto; width:100%; height:260px; min-height:260px; order:0; }
+  body.home.guest-d2 .hero-d1 .copy { order:1; width:100%; min-height:0; padding:32px 16px 36px; }
+  body.home.guest-d2 .hero-d1 .hero-line { font-size:clamp(42px,10vw,60px); }
+  body.home.guest-d2 .hero-d1 .hero-sub { font-size:16px; margin:14px 0 20px; }
+  body.home.guest-d2 .hero-d1 .credit { top:auto; bottom:12px; right:12px; }
+}
