@@ -557,8 +557,8 @@ function homePage({ destination = '', joined = false, error = '', values = {} } 
 <div class="shimmer" aria-hidden="true"></div><div class="tint"></div></div>
 <span class="credit">Stock media · example only</span></div>
 <div class="copy">
-<h1 class="hero-line">Take the day <em>off.</em><br>Stay till&nbsp;close.</h1>
-<p class="hero-sub">Book a day at a hotel pool, spa or gym anywhere in Australia, without an overnight stay. No room needed.</p>
+<h1 class="hero-line">Hotel life,<br>by the <em>day.</em></h1>
+<p class="hero-sub">Discover pools, spa days and more, without an overnight stay. Explore example experiences while we prepare to launch.</p>
 <form class="search" action="/search" method="get">
 <div class="seg"><label for="w">Where</label><select id="w" class="hdc-pick" name="destination" aria-label="Where"><option value="" data-icon="pin">All of Australia</option>${whereOptions('')}</select></div>
 <div class="seg"><label for="d">When</label><input id="d" class="hdc-date" type="date" name="date" min="${guestDates.min}" max="${guestDates.max}" value=""></div>
